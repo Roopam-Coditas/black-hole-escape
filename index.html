@@ -1,0 +1,3285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='52%25' stop-color='%23000000'/%3E%3Cstop offset='60%25' stop-color='%23ffd9a0'/%3E%3Cstop offset='74%25' stop-color='%23a05cff'/%3E%3Cstop offset='100%25' stop-color='%230a0d28' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='12' fill='%2306091c'/%3E%3Cellipse cx='32' cy='32' rx='27' ry='8' fill='none' stroke='%2336f2ff' stroke-width='2.6' opacity='0.5'/%3E%3Ccircle cx='32' cy='32' r='21' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23000000'/%3E%3Ccircle cx='32' cy='32' r='12.7' fill='none' stroke='%23fff6e2' stroke-width='1.5'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='52%25' stop-color='%23000000'/%3E%3Cstop offset='60%25' stop-color='%23ffd9a0'/%3E%3Cstop offset='74%25' stop-color='%23a05cff'/%3E%3Cstop offset='100%25' stop-color='%230a0d28' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='12' fill='%2306091c'/%3E%3Cellipse cx='32' cy='32' rx='27' ry='8' fill='none' stroke='%2336f2ff' stroke-width='2.6' opacity='0.5'/%3E%3Ccircle cx='32' cy='32' r='21' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23000000'/%3E%3Ccircle cx='32' cy='32' r='12.7' fill='none' stroke='%23fff6e2' stroke-width='1.5'/%3E%3C/svg%3E">
+<meta name="description" content="Black Hole Escape — a ten-sector arcade game. Fly the last ship out of a collapsing galaxy: dodge asteroids and mines, ride gravity wells, collect energy crystals and reach the escape portal before the collapse catches you.">
+<meta name="theme-color" content="#06091c">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Black Hole Escape — Coditas Arcade">
+<meta property="og:description" content="Fly the last ship out of a collapsing galaxy. Ten sectors, real gravity, and a singularity that grows as it feeds.">
+<meta name="twitter:card" content="summary_large_image">
+<title>BLACK HOLE ESCAPE</title>
+<meta name="claude:search" content="BLACK HOLE ESCAPE is a playable 2D space arcade game. You fly a ship with WASD, arrow keys or an on-screen joystick through ten sectors, dodging asteroids, mines and energy barriers while a black hole's gravity drags you in. Collect energy crystals to unlock the escape portal before you cross the event horizon. Neon cyan and purple deep-space visuals, generated sound, star ratings, unlockable ship hulls and saved progress. Similar to Asteroids, Gravitar or Lunar Lander.">
+<style>
+:root{
+  --cyan:#36f2ff; --cyan-dim:#13798a; --purple:#a05cff; --purple-dim:#5a2ea0;
+  --deep:#060a1c; --deep2:#0b1130; --ink:#dff6ff; --warn:#ff4d6d; --gold:#ffd166; --green:#4dffa6;
+  --font:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#03060f;font-family:var(--font);color:var(--ink);}
+body{touch-action:none;user-select:none;-webkit-user-select:none;}
+#app{position:fixed;inset:0;overflow:hidden;}
+canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;}
+
+/* ---------- shared screen styling ---------- */
+.screen{
+  position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at 50% 35%,rgba(26,16,60,.80),rgba(3,6,15,.93) 62%,rgba(3,6,15,.97));
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:20;overflow:auto;
+  animation:fadeIn .32s ease both;
+}
+.screen.show{display:flex;}
+.screen.guard .panel{pointer-events:none;}
+@keyframes fadeIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+.panel{width:min(760px,100%);display:flex;flex-direction:column;align-items:center;gap:14px;}
+h1.title{
+  margin:0;font-size:clamp(30px,7.6vw,66px);letter-spacing:.16em;font-weight:800;line-height:1.02;text-align:center;
+  background:linear-gradient(180deg,#eafcff,var(--cyan) 42%,var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 22px rgba(54,242,255,.45));
+}
+.tagline{margin:0;font-size:clamp(11px,2.6vw,14px);letter-spacing:.42em;color:#8fb6d8;text-transform:uppercase;text-align:center;}
+h2.sub{margin:2px 0 2px;font-size:clamp(20px,4.6vw,34px);letter-spacing:.12em;font-weight:700;text-align:center;}
+p.lead{margin:0;text-align:center;color:#a8c6e0;font-size:clamp(13px,3vw,15px);line-height:1.55;max-width:46em;}
+.btn{
+  position:relative;appearance:none;cursor:pointer;border-radius:12px;font-family:var(--font);font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;font-size:clamp(12px,2.8vw,15px);padding:13px 30px;min-width:208px;
+  color:#eafcff;background:linear-gradient(180deg,rgba(54,242,255,.2),rgba(54,242,255,.05));
+  border:1px solid rgba(54,242,255,.55);box-shadow:0 0 18px rgba(54,242,255,.2),inset 0 0 18px rgba(54,242,255,.07);
+  transition:transform .12s ease,box-shadow .2s ease,background .2s ease;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 28px rgba(54,242,255,.42),inset 0 0 22px rgba(54,242,255,.12);}
+.btn:active{transform:translateY(0) scale(.98);}
+.btn.secondary{border-color:rgba(160,92,255,.55);background:linear-gradient(180deg,rgba(160,92,255,.2),rgba(160,92,255,.05));box-shadow:0 0 18px rgba(160,92,255,.2);}
+.btn.secondary:hover{box-shadow:0 0 28px rgba(160,92,255,.4);}
+.btn.ghost{border-color:rgba(160,190,220,.35);background:rgba(255,255,255,.03);box-shadow:none;min-width:150px;}
+.btn.small{min-width:0;padding:9px 16px;font-size:12px;letter-spacing:.1em;}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;}
+.col{display:flex;flex-direction:column;gap:11px;align-items:center;}
+
+/* ---------- menu extras ---------- */
+.statline{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;color:#7fa5c6;font-size:12px;letter-spacing:.16em;text-transform:uppercase;}
+.statline b{color:var(--cyan);font-weight:700;}
+.hintbar{font-size:11.5px;color:#6d8ba8;letter-spacing:.1em;text-align:center;line-height:1.7;}
+kbd{display:inline-block;padding:1px 6px;border:1px solid rgba(160,190,220,.4);border-radius:5px;background:rgba(255,255,255,.05);font-size:11px;color:#cfe8f7;font-family:var(--font);}
+
+/* ---------- level select ---------- */
+.levelgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:11px;width:100%;max-width:640px;}
+.lvl{
+  position:relative;cursor:pointer;border-radius:13px;padding:11px 9px 9px;text-align:center;
+  border:1px solid rgba(54,242,255,.3);background:linear-gradient(180deg,rgba(18,28,64,.9),rgba(9,13,34,.9));
+  transition:transform .14s ease,border-color .2s,box-shadow .2s;
+}
+.lvl:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 0 20px rgba(54,242,255,.26);}
+.lvl .num{font-size:21px;font-weight:800;letter-spacing:.06em;color:#eafcff;}
+.lvl .nm{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#88aac8;margin-top:3px;min-height:25px;display:flex;align-items:center;justify-content:center;line-height:1.3;}
+.lvl .stars{font-size:13px;letter-spacing:2px;color:#39506a;margin-top:3px;}
+.lvl .stars .on{color:var(--gold);text-shadow:0 0 9px rgba(255,209,102,.75);}
+.lvl.locked{opacity:.45;cursor:not-allowed;border-color:rgba(120,150,180,.2);}
+.lvl.locked:hover{transform:none;box-shadow:none;border-color:rgba(120,150,180,.2);}
+.lvl.locked .num::after{content:" 🔒";font-size:12px;}
+.lvl.done{border-color:rgba(77,255,166,.42);}
+
+/* ---------- skins ---------- */
+.skins{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;width:100%;max-width:580px;}
+.skin{border-radius:12px;padding:9px;text-align:center;cursor:pointer;border:1px solid rgba(160,92,255,.3);background:rgba(12,16,40,.85);transition:.16s;}
+.skin:hover{transform:translateY(-2px);border-color:var(--purple);}
+.skin canvas{display:block;margin:0 auto 4px;}
+.skin .sn{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#cfe8f7;}
+.skin .req{font-size:9.5px;color:#7792ad;margin-top:2px;letter-spacing:.06em;line-height:1.35;}
+.skin.sel{border-color:var(--cyan);box-shadow:0 0 16px rgba(54,242,255,.3);}
+.skin.lock{opacity:.42;cursor:not-allowed;}
+.skin.lock:hover{transform:none;}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;inset:0;pointer-events:none;z-index:10;display:none;}
+#hud.show{display:block;}
+.hud-tl{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:7px;}
+.hud-tr{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;flex-direction:column;align-items:flex-end;gap:7px;pointer-events:auto;}
+.meter{width:min(42vw,186px);}
+.meter .lab{display:flex;justify-content:space-between;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#8fb6d8;margin-bottom:3px;}
+.meter .bar{height:9px;border-radius:5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);overflow:hidden;}
+.meter .fill{height:100%;width:100%;border-radius:4px;transition:width .12s linear;}
+#hpFill{background:linear-gradient(90deg,#ff4d6d,#ff9bb0);box-shadow:0 0 11px rgba(255,77,109,.65);}
+#fuelFill{background:linear-gradient(90deg,#ffd166,#fff0b8);box-shadow:0 0 11px rgba(255,209,102,.6);}
+#enFill{background:linear-gradient(90deg,#36f2ff,#b6fbff);box-shadow:0 0 11px rgba(54,242,255,.6);}
+.chips{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end;}
+.chip{
+  background:rgba(8,12,30,.74);border:1px solid rgba(54,242,255,.34);border-radius:9px;padding:5px 10px;
+  font-size:11.5px;letter-spacing:.1em;color:#dff6ff;display:flex;gap:6px;align-items:center;white-space:nowrap;
+}
+.chip b{color:var(--cyan);}
+.chip.warn{border-color:rgba(255,77,109,.6);color:#ffd4dc;animation:pulseWarn 1s ease-in-out infinite;}
+@keyframes pulseWarn{0%,100%{opacity:1}50%{opacity:.52}}
+.iconbtn{
+  pointer-events:auto;cursor:pointer;min-width:38px;padding:0 9px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:rgba(8,12,30,.74);border:1px solid rgba(54,242,255,.34);color:#dff6ff;font-size:11px;font-weight:700;letter-spacing:.08em;transition:.15s;
+}
+.iconbtn:hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(54,242,255,.3);}
+#powerups{position:absolute;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;}
+.pu{background:rgba(8,12,30,.78);border-radius:9px;padding:5px 11px;font-size:11px;letter-spacing:.1em;display:flex;gap:6px;align-items:center;}
+.pu.shield{border:1px solid rgba(54,242,255,.65);color:#bdf4ff;}
+.pu.grav{border:1px solid rgba(160,92,255,.65);color:#e0cbff;}
+.pu.strand{border:1px solid rgba(255,77,109,.85);color:#ffd4dc;background:rgba(40,6,16,.8);animation:pulseWarn .7s ease-in-out infinite;font-weight:700;}
+.meter.low .lab,.meter.empty .lab{color:#ff9bb0;}
+.meter.low #fuelFill{animation:pulseWarn .9s ease-in-out infinite;}
+.meter.empty #fuelFill{background:#ff4d6d;}
+#toast{
+  position:absolute;left:50%;top:21%;transform:translateX(-50%);text-align:center;pointer-events:none;
+  font-size:clamp(14px,3.6vw,21px);font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:#eafcff;text-shadow:0 0 18px rgba(54,242,255,.85);opacity:0;transition:opacity .3s;max-width:88vw;line-height:1.5;
+}
+#toast.show{opacity:1;}
+#dangerVig{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(ellipse at center,transparent 44%,rgba(255,30,70,.4) 100%);}
+
+/* ---------- touch controls ---------- */
+#touch{position:absolute;inset:0;display:none;z-index:12;}
+#touch.show{display:block;}
+#stick{
+  position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));
+  width:132px;height:132px;border-radius:50%;pointer-events:auto;
+  background:radial-gradient(circle,rgba(54,242,255,.1),rgba(54,242,255,.03) 62%,transparent 72%);
+  border:1px solid rgba(54,242,255,.3);
+}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;
+  background:radial-gradient(circle at 36% 32%,rgba(54,242,255,.75),rgba(54,242,255,.22));
+  border:1px solid rgba(54,242,255,.75);box-shadow:0 0 18px rgba(54,242,255,.45);}
+#boostBtn{
+  position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(30px,env(safe-area-inset-bottom));
+  width:94px;height:94px;border-radius:50%;pointer-events:auto;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;letter-spacing:.13em;color:#e5d2ff;text-transform:uppercase;
+  background:radial-gradient(circle,rgba(160,92,255,.3),rgba(160,92,255,.07) 68%);
+  border:1px solid rgba(160,92,255,.6);box-shadow:0 0 20px rgba(160,92,255,.3);
+}
+#boostBtn.on{background:radial-gradient(circle,rgba(160,92,255,.62),rgba(160,92,255,.2) 68%);transform:scale(.95);}
+
+/* ---------- results ---------- */
+.bigstars{font-size:clamp(34px,10vw,62px);letter-spacing:12px;color:#2b3b52;line-height:1;}
+.bigstars .on{color:var(--gold);text-shadow:0 0 26px rgba(255,209,102,.85);animation:popStar .45s cubic-bezier(.2,1.6,.4,1) both;}
+.bigstars .on:nth-child(2){animation-delay:.16s}.bigstars .on:nth-child(3){animation-delay:.32s}
+@keyframes popStar{from{transform:scale(0) rotate(-45deg);opacity:0}to{transform:none;opacity:1}}
+.scoretab{display:grid;grid-template-columns:auto auto;gap:7px 26px;font-size:13.5px;color:#a8c6e0;}
+.scoretab b{color:#eafcff;text-align:right;font-variant-numeric:tabular-nums;}
+.scoretab .tot{color:var(--cyan);font-size:16px;}
+.unlockmsg{color:var(--gold);font-size:12.5px;letter-spacing:.12em;text-align:center;text-transform:uppercase;}
+
+/* ---------- tutorial ---------- */
+.tutcard{width:min(560px,100%);background:rgba(10,15,38,.9);border:1px solid rgba(54,242,255,.34);border-radius:15px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;}
+.tutlist{margin:0;padding-left:19px;color:#a8c6e0;font-size:13.5px;line-height:1.85;}
+.tutlist b{color:#eafcff;}
+.loadbar{width:min(360px,80%);height:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden;}
+.loadbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple));animation:ld 1s ease forwards;}
+@keyframes ld{to{width:100%}}
+#scrMenu,#scrVictory{background:radial-gradient(ellipse at 50% 42%,rgba(20,12,52,.52),rgba(3,6,15,.80) 58%,rgba(3,6,15,.93));backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);}
+.rankrow{display:flex;justify-content:center;}
+.rankbadge{
+  width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:54px;font-weight:800;letter-spacing:.02em;border:3px solid var(--cyan);color:var(--cyan);
+  background:rgba(6,10,26,.75);animation:rankIn .5s cubic-bezier(.2,1.7,.4,1) both;
+}
+@keyframes rankIn{from{transform:scale(.3) rotate(-18deg);opacity:0}to{transform:none;opacity:1}}
+.taunt{margin:0;text-align:center;color:#9fc0dc;font-size:clamp(12.5px,2.9vw,15px);font-style:italic;max-width:38em;line-height:1.6;}
+.pu.collapse{border:1px solid rgba(255,150,80,.9);color:#ffe0bf;background:rgba(45,14,4,.85);font-weight:700;animation:pulseWarn .55s ease-in-out infinite;}
+.chip.ahead b{color:var(--green);} .chip.behind b{color:var(--warn);}
+.lvl .meta{font-size:9px;color:#6d8ba8;margin-top:2px;letter-spacing:.06em;}
+.lvl .rk{position:absolute;top:5px;right:7px;font-size:11px;font-weight:800;}
+/* phones: the three HUD clusters must not collide, so the power-up stack
+   drops into a column under the meters instead of sitting top-centre */
+@media (max-width:620px){
+  .meter{width:min(32vw,128px);}
+  .meter .lab{font-size:8.5px;letter-spacing:.14em;}
+  .hud-tr{max-width:58vw;}
+  .hud-tr .chip{font-size:10px;padding:4px 7px;letter-spacing:.06em;}
+  .iconbtn{height:32px;min-width:32px;font-size:10px;padding:0 7px;}
+  #powerups{
+    left:max(10px,env(safe-area-inset-left));transform:none;
+    top:calc(max(10px,env(safe-area-inset-top)) + 134px);
+    flex-direction:column;align-items:flex-start;gap:5px;
+  }
+  .pu{font-size:10px;padding:4px 8px;}
+  #toast{font-size:clamp(13px,3.4vw,18px);top:26%;}
+}
+@media (max-height:520px){h1.title{font-size:clamp(24px,6vw,40px)}.screen{padding:10px}.panel{gap:9px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-tl">
+      <div class="meter"><div class="lab"><span>Hull</span><span id="hpTxt">100%</span></div><div class="bar"><div class="fill" id="hpFill"></div></div></div>
+      <div class="meter" id="fuelMeter"><div class="lab"><span>Fuel</span><span id="fuelTxt">100%</span></div><div class="bar"><div class="fill" id="fuelFill"></div></div></div>
+      <div class="meter"><div class="lab"><span>Energy</span><span id="enTxt">100%</span></div><div class="bar"><div class="fill" id="enFill"></div></div></div>
+    </div>
+    <div class="hud-tr">
+      <div class="chips">
+        <div class="chip" id="lvlChip">LVL <b id="lvlNum">1</b></div>
+        <div class="chip" id="cryChip">&#9670; <b id="cryNum">0</b><span id="cryNeed"></span></div>
+        <div class="chip" id="timeChip">&#9201; <b id="timeNum">0.0</b></div>
+        <div class="chip" id="paceChip" style="display:none">PACE <b id="paceNum">—</b></div>
+      </div>
+      <div class="chips">
+        <div class="chip">SCORE <b id="scoreNum">0</b></div>
+        <div class="chip" id="nerveChip" style="display:none">NERVE <b id="nerveNum">0</b></div>
+        <div class="chip" id="chainChip" style="display:none">CHAIN <b id="chainNum">x1</b></div>
+        <div class="iconbtn" id="muteBtn" title="Mute (M)">AUD</div>
+        <div class="iconbtn" id="pauseBtn" title="Pause (P / Esc)">❚❚</div>
+      </div>
+    </div>
+    <div id="powerups"></div>
+    <div id="toast"></div>
+    <div id="dangerVig"></div>
+  </div>
+
+  <!-- Touch -->
+  <div id="touch"><div id="stick"><div id="knob"></div></div><div id="boostBtn">Boost</div></div>
+
+  <!-- Menu -->
+  <div class="screen show" id="scrMenu">
+    <div class="panel">
+      <p class="tagline">Coditas Arcade Presents</p>
+      <h1 class="title">BLACK&nbsp;HOLE<br>ESCAPE</h1>
+      <p class="lead">A dying galaxy is collapsing into a singularity. Fly the last ship out — thread the asteroid fields, harvest energy crystals, and slip through the escape portal before gravity claims you.</p>
+      <div class="statline">
+        <span>Best <b id="mBest">0</b></span><span>Crystals <b id="mCry">0</b></span>
+        <span>Stars <b id="mStars">0</b>/30</span><span>Cleared <b id="mClear">0</b>/10</span>
+        <span>S ranks <b id="mRanks">0</b>/10</span>
+      </div>
+      <div class="col">
+        <button class="btn" id="btnPlay">Play</button>
+        <div class="row">
+          <button class="btn secondary small" id="btnLevels" style="min-width:132px">Levels</button>
+          <button class="btn secondary small" id="btnSkins" style="min-width:132px">Hangar</button>
+          <button class="btn ghost small" id="btnHow" style="min-width:132px">How to Play</button>
+        </div>
+        <div class="row">
+          <button class="btn ghost small" id="btnQuality" style="min-width:132px">Graphics: High</button>
+          <button class="btn ghost small" id="btnReset" style="min-width:132px;opacity:.6">Reset Progress</button>
+        </div>
+      </div>
+      <div class="hintbar"><kbd>W A S D</kbd> / <kbd>↑←↓→</kbd> thrust &nbsp;·&nbsp; <kbd>Space</kbd> boost &nbsp;·&nbsp; <kbd>P</kbd> pause &nbsp;·&nbsp; <kbd>M</kbd> mute &nbsp;·&nbsp; <kbd>R</kbd> restart</div>
+    </div>
+  </div>
+
+  <!-- Levels -->
+  <div class="screen" id="scrLevels">
+    <div class="panel">
+      <h2 class="sub">Select Sector</h2>
+      <p class="lead" id="lvlLead">Clear a sector to unlock the next.</p>
+      <div class="levelgrid" id="levelGrid"></div>
+      <button class="btn ghost small" data-back>Back</button>
+    </div>
+  </div>
+
+  <!-- Skins -->
+  <div class="screen" id="scrSkins">
+    <div class="panel">
+      <h2 class="sub">Hangar</h2>
+      <p class="lead">Unlock hulls by clearing sectors and collecting crystals.</p>
+      <div class="skins" id="skinGrid"></div>
+      <button class="btn ghost small" data-back>Back</button>
+    </div>
+  </div>
+
+  <!-- How to play -->
+  <div class="screen" id="scrHow">
+    <div class="panel">
+      <h2 class="sub">Flight Manual</h2>
+      <div class="tutcard">
+        <ul class="tutlist">
+          <li><b>Thrust</b> with <kbd>WASD</kbd>/<kbd>arrows</kbd> or the left joystick. Space is a vacuum — you drift, so brake early.</li>
+          <li><b>Boost</b> with <kbd>Space</kbd> or the Boost pad. It burns Energy, which refills on its own.</li>
+          <li><b>Fuel</b> drains while thrusting. Hit empty and you only drift — you have a few seconds to coast into a yellow fuel pod before the run ends, so refuel early.</li>
+          <li><b>Gravity</b> grows fiercely near a black hole. Cross the event horizon and you are gone.</li>
+          <li><b>Collect ◆ crystals</b>, then reach the green <b>escape portal</b> to clear the sector.</li>
+          <li><b>Pick-ups:</b> cyan shield absorbs hits, violet coil resists gravity, yellow pod refuels.</li>
+          <li><b>The Collapse</b> starts partway through each sector and eats the map from behind. Anything it passes is gone. Keep moving.</li>
+          <li>The <b>minimap</b> marks supplies — yellow fuel pods, cyan shields, violet gravity coils — plus loose crystals and the collapse line.</li>
+          <li>Your <b>co-pilot</b> calls out danger aloud where the device has a speech voice. Muting the game mutes her too.</li>
+          <li><b>Chain crystals</b> within a few seconds of each other to build a score multiplier, up to x4.</li>
+          <li><b>Close calls</b> — skimming an asteroid or the lip of a well at speed — are worth points. Nerve pays.</li>
+          <li>Every clear is graded <b>D to S</b>. An S needs every crystal, no damage, and well under par.</li>
+        </ul>
+      </div>
+      <button class="btn ghost small" data-back>Back</button>
+    </div>
+  </div>
+
+  <!-- Tutorial overlay (first play) -->
+  <div class="screen" id="scrTut">
+    <div class="panel">
+      <h2 class="sub">Sector 01 — Checkout Flight</h2>
+      <div class="tutcard">
+        <ul class="tutlist">
+          <li>Tap thrust and let go — notice the ship <b>keeps drifting</b>. Counter-thrust to slow down.</li>
+          <li>Scoop the <b>◆ crystals</b> scattered ahead; they are score and star fuel.</li>
+          <li>Fly into the glowing green <b>portal</b> on the far side to escape.</li>
+          <li>Watch the <b>Fuel</b> bar on the left. Run dry and you are adrift, so grab yellow pods before you need them.</li>
+        </ul>
+      </div>
+      <button class="btn" id="btnTutGo">Launch</button>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div class="screen" id="scrPause">
+    <div class="panel">
+      <h2 class="sub">Paused</h2>
+      <p class="lead" id="pauseInfo"></p>
+      <div class="col">
+        <button class="btn" id="btnResume">Resume</button>
+        <div class="row">
+          <button class="btn secondary small" id="btnRestartP" style="min-width:140px">Restart</button>
+          <button class="btn ghost small" id="btnQuitP" style="min-width:140px">Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game over -->
+  <div class="screen" id="scrOver">
+    <div class="panel">
+      <h2 class="sub" id="overTitle" style="color:var(--warn)">Ship Lost</h2>
+      <p class="lead" id="overMsg"></p>
+      <div class="scoretab" id="overTab"></div>
+      <p class="taunt" id="overNag"></p>
+      <div class="col">
+        <button class="btn" id="btnRetry">Retry Sector</button>
+        <div class="row">
+          <button class="btn secondary small" id="btnLevelsO" style="min-width:140px">Levels</button>
+          <button class="btn ghost small" id="btnQuitO" style="min-width:140px">Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level complete -->
+  <div class="screen" id="scrWin">
+    <div class="panel">
+      <h2 class="sub" style="color:var(--green)">Sector Cleared</h2>
+      <div class="rankrow"><div class="rankbadge" id="rankBadge">A</div></div>
+      <p class="taunt" id="rankTaunt"></p>
+      <div class="bigstars" id="winStars"></div>
+      <div class="scoretab" id="winTab"></div>
+      <div class="unlockmsg" id="winUnlock"></div>
+      <div class="col">
+        <button class="btn" id="btnNext">Next Sector</button>
+        <div class="row">
+          <button class="btn secondary small" id="btnReplay" style="min-width:140px">Replay</button>
+          <button class="btn ghost small" id="btnQuitW" style="min-width:140px">Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory -->
+  <div class="screen" id="scrVictory">
+    <div class="panel">
+      <p class="tagline">Event Horizon Cleared</p>
+      <h1 class="title">YOU ESCAPED</h1>
+      <p class="lead" id="vicMsg"></p>
+      <div class="scoretab" id="vicTab"></div>
+      <div class="col">
+        <button class="btn" id="btnVicMenu">Main Menu</button>
+        <button class="btn secondary small" id="btnVicLevels" style="min-width:160px">Chase Stars</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ===========================================================================
+   BLACK HOLE ESCAPE  —  single-file HTML5 arcade game
+   Sections: 0 utils · 1 storage · 2 audio · 3 input · 4 levels · 5 entities
+             6 physics/update · 7 render · 8 UI/flow · 9 loop
+   =========================================================================== */
+
+/* ---------------------------------------------------------------- 0. utils */
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const lerp  = (a, b, t) => a + (b - a) * t;
+const rand  = (a, b) => a + Math.random() * (b - a);
+const dist2 = (ax, ay, bx, by) => { const dx = ax - bx, dy = ay - by; return dx * dx + dy * dy; };
+const $  = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-US');
+
+function mulberry32(seed){
+  return function(){
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ------------------------------------------------------------- 1. storage */
+const SAVE_KEY = 'blackHoleEscape.save.v1';
+const DEFAULT_SAVE = {
+  unlocked: 1,          // highest unlocked level (1..10)
+  stars: {},            // {levelId: 0..3}
+  best: {},             // {levelId: bestScore}
+  bestTime: {},         // {levelId: fastest clear, seconds}
+  rank: {},             // {levelId: best letter rank}
+  attempts: {},         // {levelId: how many times you have tried}
+  flawless: {},         // {levelId: true if cleared without a scratch}
+  highScore: 0,
+  totalCrystals: 0,
+  skin: 'vanguard',
+  muted: false,
+  quality: 'high',
+  tutorialSeen: false
+};
+let save = loadSave();
+
+function loadSave(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+    const parsed = JSON.parse(raw);
+    return Object.assign(JSON.parse(JSON.stringify(DEFAULT_SAVE)), parsed);
+  }catch(e){
+    return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+  }
+}
+function persist(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){/* storage may be blocked */}
+}
+const totalStars = () => Object.values(save.stars).reduce((a, b) => a + b, 0);
+const clearedCount = () => Object.keys(save.stars).filter(k => save.stars[k] > 0).length;
+
+/* --------------------------------------------------------------- 2. audio */
+const Audio2 = (() => {
+  let ctx = null, master = null, musicGain = null, sfxGain = null;
+  let engineOsc = null, engineNoise = null, engineGain = null, engineFilter = null;
+  let holeOsc = null, holeGain = null;
+  let holeBreathGain = null, holeBreathFilter = null, holeMetalGain = null, holeMetalFilter = null;
+  let musicNodes = [], musicTimer = null, started = false;
+
+  function noiseBuffer(){
+    const len = ctx.sampleRate * 2;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  function init(){
+    if(ctx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return false;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = save.muted ? 0 : 0.9; master.connect(ctx.destination);
+    musicGain = ctx.createGain(); musicGain.gain.value = 0.32; musicGain.connect(master);
+    sfxGain  = ctx.createGain(); sfxGain.gain.value  = 0.85; sfxGain.connect(master);
+
+    // engine: filtered saw + noise, gain driven by thrust
+    engineGain = ctx.createGain(); engineGain.gain.value = 0; engineGain.connect(sfxGain);
+    engineFilter = ctx.createBiquadFilter(); engineFilter.type = 'bandpass';
+    engineFilter.frequency.value = 420; engineFilter.Q.value = 1.4; engineFilter.connect(engineGain);
+    engineOsc = ctx.createOscillator(); engineOsc.type = 'sawtooth'; engineOsc.frequency.value = 68;
+    engineOsc.connect(engineFilter); engineOsc.start();
+    engineNoise = ctx.createBufferSource(); engineNoise.buffer = noiseBuffer(); engineNoise.loop = true;
+    const nf = ctx.createGain(); nf.gain.value = 0.35; engineNoise.connect(nf); nf.connect(engineFilter); engineNoise.start();
+
+    /* ---- the hole's voice: a low drone, a breathing swallow, and a thin
+       metallic shriek that only shows up when you are far too close ---- */
+    holeGain = ctx.createGain(); holeGain.gain.value = 0; holeGain.connect(sfxGain);
+    const hf = ctx.createBiquadFilter(); hf.type = 'lowpass'; hf.frequency.value = 200; hf.connect(holeGain);
+    holeOsc = ctx.createOscillator(); holeOsc.type = 'sine'; holeOsc.frequency.value = 42;
+    holeOsc.connect(hf); holeOsc.start();
+    const holeSub = ctx.createOscillator(); holeSub.type = 'triangle'; holeSub.frequency.value = 29;
+    const hsg = ctx.createGain(); hsg.gain.value = 0.55; holeSub.connect(hsg); hsg.connect(hf); holeSub.start();
+
+    // breathing: filtered noise swept by a slow LFO — the swallowing sound
+    holeBreathGain = ctx.createGain(); holeBreathGain.gain.value = 0; holeBreathGain.connect(sfxGain);
+    holeBreathFilter = ctx.createBiquadFilter();
+    holeBreathFilter.type = 'bandpass';
+    holeBreathFilter.frequency.value = 210; holeBreathFilter.Q.value = 2.6;
+    holeBreathFilter.connect(holeBreathGain);
+    const breathSrc = ctx.createBufferSource();
+    breathSrc.buffer = noiseBuffer(); breathSrc.loop = true;
+    breathSrc.connect(holeBreathFilter); breathSrc.start();
+    // the LFO that makes it inhale and exhale
+    const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.21;
+    const lfoAmt = ctx.createGain(); lfoAmt.gain.value = 150;
+    lfo.connect(lfoAmt); lfoAmt.connect(holeBreathFilter.frequency); lfo.start();
+
+    // the shriek: two detuned saws through a resonant filter, almost vocal
+    holeMetalGain = ctx.createGain(); holeMetalGain.gain.value = 0; holeMetalGain.connect(sfxGain);
+    holeMetalFilter = ctx.createBiquadFilter();
+    holeMetalFilter.type = 'bandpass'; holeMetalFilter.frequency.value = 620; holeMetalFilter.Q.value = 7;
+    holeMetalFilter.connect(holeMetalGain);
+    const m1 = ctx.createOscillator(), m2 = ctx.createOscillator();
+    m1.type = 'sawtooth'; m2.type = 'sawtooth';
+    m1.frequency.value = 108; m2.frequency.value = 108; m2.detune.value = 17;
+    const mg = ctx.createGain(); mg.gain.value = .35;
+    m1.connect(mg); m2.connect(mg); mg.connect(holeMetalFilter);
+    m1.start(); m2.start();
+    const wob = ctx.createOscillator(); wob.type = 'sine'; wob.frequency.value = 0.37;
+    const wobAmt = ctx.createGain(); wobAmt.gain.value = 240;
+    wob.connect(wobAmt); wobAmt.connect(holeMetalFilter.frequency); wob.start();
+    return true;
+  }
+
+  function resume(){
+    if(!init()) return;
+    if(ctx.state === 'suspended') ctx.resume();
+    if(!started){ started = true; startMusic(); }
+  }
+
+  /* ambient pad: slow evolving chord */
+  function startMusic(){
+    if(!ctx || musicTimer) return;
+    const scale = [55, 65.41, 82.41, 98, 110, 130.81]; // A minor-ish, low
+    const spawnPad = () => {
+      if(!ctx) return;
+      const base = scale[Math.floor(Math.random() * scale.length)];
+      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+      const g = ctx.createGain(), f = ctx.createBiquadFilter();
+      o1.type = 'sine'; o2.type = 'triangle';
+      o1.frequency.value = base; o2.frequency.value = base * 1.5 * (Math.random() < .35 ? 1.0 : 1.335);
+      o2.detune.value = rand(-14, 14);
+      f.type = 'lowpass'; f.frequency.value = 700; f.Q.value = .6;
+      g.gain.value = 0;
+      o1.connect(f); o2.connect(f); f.connect(g); g.connect(musicGain);
+      const now = ctx.currentTime, dur = rand(7, 11);
+      g.gain.setValueAtTime(0, now);
+      g.gain.linearRampToValueAtTime(0.14, now + dur * .4);
+      g.gain.linearRampToValueAtTime(0, now + dur);
+      o1.start(now); o2.start(now); o1.stop(now + dur + .1); o2.stop(now + dur + .1);
+      musicNodes.push(o1, o2);
+      if(musicNodes.length > 24) musicNodes.splice(0, 12);
+    };
+    spawnPad();
+    musicTimer = setInterval(spawnPad, 3800);
+  }
+
+  /* generic blip */
+  function tone(freq, dur, type, vol, sweepTo, delay){
+    if(!ctx) return;
+    const t0 = ctx.currentTime + (delay || 0);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+    if(sweepTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, sweepTo), t0 + dur);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(vol == null ? .22 : vol, t0 + Math.min(.02, dur * .25));
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(g); g.connect(sfxGain); o.start(t0); o.stop(t0 + dur + .05);
+  }
+  function noiseBurst(dur, vol, freq, q, sweepTo){
+    if(!ctx) return;
+    const t0 = ctx.currentTime;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer();
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass';
+    f.frequency.setValueAtTime(freq, t0); f.Q.value = q || 1;
+    if(sweepTo) f.frequency.exponentialRampToValueAtTime(Math.max(40, sweepTo), t0 + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(sfxGain); src.start(t0); src.stop(t0 + dur + .05);
+  }
+
+  const sfx = {
+    crystal(step){
+      const k = Math.pow(1.0595, (step || 1) * 2);   // each link in the chain rings higher
+      tone(880 * k, .12, 'triangle', .2);
+      tone(1320 * k, .14, 'triangle', .16, null, .05);
+      tone(1760 * k, .18, 'sine', .12, null, .1);
+    },
+    swallow(near){
+      const k = near == null ? 1 : clamp(near, 0, 1);
+      if(k < .04) return;
+      tone(140, .5, 'sawtooth', .13 * k, 46);
+      tone(96, .62, 'sine', .1 * k, 38, .04);
+      noiseBurst(.55, .16 * k, 420, .5, 70);
+    },
+    shear(){ noiseBurst(.22, .18, 1500, 4, 500); tone(220, .16, 'square', .1, 120); },
+    pulse(urgency){
+      tone(58 + urgency * 26, .20, 'sine', .10 + urgency * .16, 34);
+      if(urgency > .55) noiseBurst(.1, .05 + urgency * .08, 180, .7, 70);
+    },
+    fuel(){ tone(300, .1, 'square', .14); tone(520, .18, 'square', .12, 760, .06); },
+    shield(){ tone(420, .3, 'sine', .18, 880); tone(640, .32, 'triangle', .1, null, .05); },
+    grav(){ tone(200, .35, 'sawtooth', .12, 520); tone(300, .3, 'sine', .1, 700, .07); },
+    hit(){ noiseBurst(.28, .34, 900, .8, 120); tone(140, .22, 'square', .14, 60); },
+    explode(){ noiseBurst(.6, .45, 620, .5, 70); tone(90, .5, 'sawtooth', .18, 32); },
+    mine(){ tone(1200, .07, 'square', .12); noiseBurst(.5, .4, 800, .6, 90); },
+    barrier(){ noiseBurst(.18, .25, 2200, 3, 900); tone(1400, .12, 'square', .1, 500); },
+    portal(){ [523, 659, 784, 1047].forEach((f, i) => tone(f, .5, 'triangle', .2, null, i * .09)); },
+    win(){ [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .7, 'triangle', .2, null, i * .12)); },
+    lose(){ tone(330, 1.2, 'sawtooth', .22, 60); tone(220, 1.4, 'sine', .16, 40, .08); noiseBurst(1.0, .22, 400, .4, 60); },
+    star(){ tone(1046, .18, 'triangle', .18); tone(1568, .22, 'sine', .14, null, .08); },
+    ui(){ tone(660, .06, 'square', .08); },
+    graze(){ tone(1320, .08, 'triangle', .12); tone(1760, .1, 'sine', .09, null, .05); },
+    collapse(){ tone(70, 1.4, 'sawtooth', .26, 32); noiseBurst(1.6, .3, 260, .4, 60); tone(110, 1.1, 'square', .14, 45, .1); },
+    warn(){ tone(440, .18, 'square', .16, 300); tone(330, .22, 'square', .13, 220, .18); },
+    boost(){ noiseBurst(.3, .18, 300, .8, 1400); tone(180, .25, 'sawtooth', .1, 420); }
+  };
+
+  return {
+    resume, sfx,
+    setEngine(level, boosting){
+      if(!ctx || !engineGain) return;
+      const target = save.muted ? 0 : level * (boosting ? .13 : .075);
+      engineGain.gain.setTargetAtTime(target, ctx.currentTime, .06);
+      engineFilter.frequency.setTargetAtTime(380 + level * (boosting ? 700 : 340), ctx.currentTime, .08);
+      engineOsc.frequency.setTargetAtTime(62 + level * (boosting ? 60 : 26), ctx.currentTime, .08);
+    },
+    setHole(amount, danger){
+      if(!ctx || !holeGain) return;
+      const m = save.muted ? 0 : 1;
+      const a = clamp(amount, 0, 1);
+      const now = ctx.currentTime;
+      holeGain.gain.setTargetAtTime(m * a * .34, now, .15);
+      holeOsc.frequency.setTargetAtTime(38 + a * 34, now, .2);
+      // the swallowing breath comes in from mid range
+      holeBreathGain.gain.setTargetAtTime(m * Math.pow(a, 1.6) * .3, now, .25);
+      holeBreathFilter.Q.setTargetAtTime(2.2 + a * 5, now, .3);
+      // the shriek only arrives when you are genuinely too close
+      const near = clamp((a - .45) / .55, 0, 1);
+      holeMetalGain.gain.setTargetAtTime(m * near * near * .14, now, .3);
+      holeMetalFilter.frequency.setTargetAtTime(520 + near * 900, now, .3);
+    },
+    silence(){
+      if(!ctx) return;
+      engineGain && engineGain.gain.setTargetAtTime(0, ctx.currentTime, .05);
+      holeGain && holeGain.gain.setTargetAtTime(0, ctx.currentTime, .05);
+    },
+    setMuted(m){
+      save.muted = m; persist();
+      if(master) master.gain.setTargetAtTime(m ? 0 : .9, ctx.currentTime, .05);
+    }
+  };
+})();
+
+/* ------------------------------------------------------------- 2b. voice
+   A co-pilot who calls out danger. Uses the browser's own speech engine so
+   the game stays a single file with no audio assets. Degrades silently on
+   devices with no voices.                                                */
+const Voice = {
+  ready: false, voice: null, cool: Object.create(null), lastSpoke: 0,
+
+  init(){
+    if(typeof speechSynthesis === 'undefined') return;
+    const pick = () => {
+      let list = [];
+      try{ list = speechSynthesis.getVoices() || []; }catch(e){ return; }
+      if(!list.length) return;
+      const en = list.filter(v => /^en/i.test(v.lang));
+      const pool = en.length ? en : list;
+      // prefer a female voice where the device has one
+      const wanted = /female|samantha|zira|karen|moira|tessa|victoria|serena|fiona|aria|jenny|sonia|libby|natasha|clara|amber/i;
+      this.voice = pool.find(v => wanted.test(v.name))
+                || pool.find(v => /google (uk|us) english/i.test(v.name))
+                || pool[0];
+      this.ready = !!this.voice;
+    };
+    pick();
+    try{ speechSynthesis.addEventListener('voiceschanged', pick); }catch(e){}
+  },
+
+  /* key + cooldown stop the co-pilot repeating herself */
+  say(text, key, cooldown){
+    if(save.muted || typeof speechSynthesis === 'undefined') return;
+    const now = performance.now() / 1000;
+    if(key){
+      const last = this.cool[key] || -999;
+      if(now - last < (cooldown || 12)) return;
+      this.cool[key] = now;
+    }
+    if(now - this.lastSpoke < 1.1) return;   // never talk over herself
+    this.lastSpoke = now;
+    try{
+      const u = new SpeechSynthesisUtterance(text);
+      if(this.voice) u.voice = this.voice;
+      u.pitch = 1.18; u.rate = 1.04; u.volume = .95;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }catch(e){ /* no speech engine here */ }
+  },
+
+  hush(){
+    try{ if(typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); }catch(e){}
+  }
+};
+
+/* --------------------------------------------------------------- 3. input */
+const Input = {
+  keys: Object.create(null),
+  ax: 0, ay: 0,          // analog axis -1..1 (combined keyboard + stick)
+  stickX: 0, stickY: 0,
+  boostKey: false, boostTouch: false,
+  get boost(){ return this.boostKey || this.boostTouch; },
+  reset(){ this.keys = Object.create(null); this.stickX = this.stickY = 0; this.boostKey = this.boostTouch = false; this.ax = this.ay = 0; }
+};
+
+const KEYMAP = {
+  'KeyW':'up','ArrowUp':'up','KeyS':'down','ArrowDown':'down',
+  'KeyA':'left','ArrowLeft':'left','KeyD':'right','ArrowRight':'right'
+};
+
+addEventListener('keydown', e => {
+  if(KEYMAP[e.code]){ Input.keys[KEYMAP[e.code]] = true; e.preventDefault(); }
+  if(e.code === 'Space'){ Input.boostKey = true; e.preventDefault(); }
+  if(e.repeat) return;
+  const k = e.code;
+  if(k === 'KeyP' || k === 'Escape') Game.togglePause();
+  else if(k === 'KeyM') UI.toggleMute();
+  else if(k === 'KeyR' && Game.state === 'playing') Game.restartLevel();
+  else if(k === 'Enter' && Game.state !== 'playing') UI.enterPressed();
+});
+addEventListener('keyup', e => {
+  if(KEYMAP[e.code]) Input.keys[KEYMAP[e.code]] = false;
+  if(e.code === 'Space') Input.boostKey = false;
+});
+addEventListener('blur', () => { Input.reset(); if(Game.state === 'playing') Game.pause(); });
+
+function pollInput(){
+  let x = 0, y = 0;
+  if(Input.keys.left) x -= 1;
+  if(Input.keys.right) x += 1;
+  if(Input.keys.up) y -= 1;
+  if(Input.keys.down) y += 1;
+  const m = Math.hypot(x, y);
+  if(m > 1){ x /= m; y /= m; }
+  if(Math.hypot(Input.stickX, Input.stickY) > 0.08){ x = Input.stickX; y = Input.stickY; }
+  Input.ax = x; Input.ay = y;
+}
+
+/* virtual joystick */
+(function setupTouch(){
+  const stick = $('stick'), knob = $('knob'), boostBtn = $('boostBtn');
+  let activeId = null, cx = 0, cy = 0, radius = 52;
+  const place = (dx, dy) => { knob.style.transform = `translate(${dx}px,${dy}px)`; };
+
+  function start(e){
+    const t = e.changedTouches ? e.changedTouches[0] : e;
+    if(activeId !== null) return;
+    activeId = e.changedTouches ? t.identifier : 'mouse';
+    const r = stick.getBoundingClientRect();
+    cx = r.left + r.width / 2; cy = r.top + r.height / 2; radius = r.width * .40;
+    move(e);
+    e.preventDefault();
+  }
+  function move(e){
+    if(activeId === null) return;
+    let t = e;
+    if(e.changedTouches){
+      t = Array.from(e.touches).find(x => x.identifier === activeId);
+      if(!t) return;
+    }
+    let dx = t.clientX - cx, dy = t.clientY - cy;
+    const d = Math.hypot(dx, dy) || 1;
+    const cl = Math.min(d, radius);
+    dx = dx / d * cl; dy = dy / d * cl;
+    place(dx, dy);
+    Input.stickX = dx / radius; Input.stickY = dy / radius;
+    e.preventDefault();
+  }
+  function end(e){
+    if(activeId === null) return;
+    if(e.changedTouches && !Array.from(e.changedTouches).some(t => t.identifier === activeId)) return;
+    activeId = null; Input.stickX = Input.stickY = 0; place(0, 0);
+  }
+  stick.addEventListener('touchstart', start, {passive:false});
+  stick.addEventListener('touchmove', move, {passive:false});
+  stick.addEventListener('touchend', end); stick.addEventListener('touchcancel', end);
+  stick.addEventListener('mousedown', start);
+  addEventListener('mousemove', e => { if(activeId === 'mouse') move(e); });
+  addEventListener('mouseup', e => { if(activeId === 'mouse') end(e); });
+
+  const bOn = e => { Input.boostTouch = true; boostBtn.classList.add('on'); e.preventDefault(); };
+  const bOff = e => { Input.boostTouch = false; boostBtn.classList.remove('on'); };
+  boostBtn.addEventListener('touchstart', bOn, {passive:false});
+  boostBtn.addEventListener('touchend', bOff); boostBtn.addEventListener('touchcancel', bOff);
+  boostBtn.addEventListener('mousedown', bOn); addEventListener('mouseup', bOff);
+})();
+
+const isTouchDevice = () => matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+
+/* --------------------------------------------------------------- 4. levels
+   Each level is described declaratively; the builder seeds deterministic
+   placement so a sector always plays the same way.                        */
+const LEVELS = [
+  { id:1,  name:'Checkout',      hint:'Feel the drift. Collect crystals, reach the portal.',
+    w:2600, h:1700, start:[220,850], portal:[2380,850], par:34, collapseSlack:null, tint:'#0a1030',
+    crystals:6, required:0, asteroids:0, rocks:0, mines:0, barriers:0, zones:0, holes:[], fuelPacks:2, shields:0, gravPacks:0, drift:0 },
+
+  { id:2,  name:'Debris Belt',   hint:'Asteroids drift. Nudge around them, do not ram them.',
+    w:3000, h:1900, start:[220,950], portal:[2780,950], par:42, collapseSlack:2.3, tint:'#0b1434',
+    crystals:8, required:4, asteroids:16, rocks:0, mines:0, barriers:0, zones:0, holes:[], fuelPacks:2, shields:1, gravPacks:0, drift:22 },
+
+  { id:3,  name:'First Pull',    hint:'A singularity wakes. Gravity grows the closer you fall.',
+    w:3200, h:2000, start:[230,1000], portal:[2980,1000], par:48, collapseSlack:2.0, tint:'#120c34',
+    crystals:9, required:5, asteroids:14, rocks:2, mines:0, barriers:0, zones:0,
+    holes:[{x:1600,y:1000,mass:150000,r:62,disk:230}], fuelPacks:2, shields:1, gravPacks:0, drift:26 },
+
+  { id:4,  name:'Crystal Run',   hint:'Harvest the lattice — the portal stays shut until you do.',
+    w:3400, h:2200, start:[240,1100], portal:[3180,1100], par:62, collapseSlack:1.8, tint:'#0a1838',
+    crystals:16, required:12, asteroids:18, rocks:3, mines:3, barriers:0, zones:1,
+    holes:[{x:1150,y:700,mass:120000,r:52,disk:190},{x:2250,y:1550,mass:120000,r:52,disk:190}],
+    fuelPacks:3, shields:1, gravPacks:1, drift:28 },
+
+  { id:5,  name:'Deep Well',     hint:'One massive well. Use its pull as a slingshot, not a grave.',
+    w:3600, h:2300, start:[250,1150], portal:[3380,1150], par:66, collapseSlack:1.7, tint:'#1a0c33',
+    crystals:12, required:6, asteroids:18, rocks:3, mines:4, barriers:2, zones:1,
+    holes:[{x:1800,y:1150,mass:400000,r:92,disk:380}], fuelPacks:3, shields:1, gravPacks:1, drift:30 },
+
+  { id:6,  name:'Twin Maw',      hint:'Three singularities in a tug of war. Ride the dead zones.',
+    w:3800, h:2500, start:[250,1250], portal:[3580,1250], par:74, collapseSlack:1.6, tint:'#15093a',
+    crystals:14, required:9, asteroids:20, rocks:4, mines:5, barriers:2, zones:1,
+    holes:[{x:1350,y:720,mass:230000,r:70,disk:260},{x:1350,y:1800,mass:230000,r:70,disk:260},{x:2600,y:1250,mass:260000,r:76,disk:290}],
+    fuelPacks:3, shields:1, gravPacks:1, drift:30 },
+
+  { id:7,  name:'Asteroid Storm',hint:'A rock front sweeps the sector. Keep moving.',
+    w:4000, h:2500, start:[250,1250], portal:[3780,1250], par:78, collapseSlack:1.55, tint:'#0c1230',
+    crystals:14, required:8, asteroids:26, rocks:6, mines:4, barriers:2, zones:1,
+    holes:[{x:2000,y:1250,mass:210000,r:68,disk:250}],
+    fuelPacks:3, shields:2, gravPacks:1, drift:40, storm:{rate:1.15, speed:200} },
+
+  { id:8,  name:'Dry Tanks',     hint:'Half a tank. Coast on inertia and chase every fuel pod.',
+    w:3900, h:2400, start:[250,1200], portal:[3680,1200], par:84, collapseSlack:1.5, tint:'#0e1a30',
+    crystals:12, required:7, asteroids:20, rocks:4, mines:5, barriers:3, zones:2,
+    holes:[{x:1500,y:800,mass:200000,r:66,disk:240},{x:2700,y:1700,mass:220000,r:70,disk:255}],
+    fuelPacks:6, shields:1, gravPacks:1, drift:32, startFuel:46, fuelBurn:1.5 },
+
+  { id:9,  name:'Extreme Gravity',hint:'The wells are monstrous. Gravity coils are survival.',
+    w:4200, h:2600, start:[250,1300], portal:[3980,1300], par:92, collapseSlack:1.45, tint:'#200a38',
+    crystals:14, required:8, asteroids:22, rocks:5, mines:6, barriers:3, zones:3,
+    holes:[{x:1500,y:1300,mass:620000,r:110,disk:440},{x:2900,y:700,mass:330000,r:84,disk:320},{x:2900,y:1950,mass:330000,r:84,disk:320}],
+    fuelPacks:4, shields:2, gravPacks:3, drift:34 },
+
+  { id:10, name:'Event Horizon', hint:'Everything at once. Thread the maw and run for the light.',
+    w:4600, h:2800, start:[250,1400], portal:[4380,1400], par:110, collapseSlack:1.4, tint:'#2a0730',
+    crystals:18, required:11, asteroids:28, rocks:7, mines:8, barriers:4, zones:3,
+    holes:[{x:1300,y:800,mass:300000,r:80,disk:300},{x:1300,y:2000,mass:300000,r:80,disk:300},
+           {x:2500,y:1400,mass:780000,r:125,disk:520},{x:3600,y:700,mass:260000,r:74,disk:270},{x:3600,y:2100,mass:260000,r:74,disk:270}],
+    fuelPacks:5, shields:2, gravPacks:3, drift:38, storm:{rate:.6, speed:170} }
+];
+
+const SKINS = [
+  { id:'vanguard',    name:'Vanguard',    hull:'#9fe8ff', glow:'#36f2ff', trail:'#36f2ff', req:() => true,
+    reqTxt:'Standard issue' },
+  { id:'nebula',      name:'Nebula',      hull:'#e7c6ff', glow:'#a05cff', trail:'#a05cff',
+    req:() => clearedCount() >= 3, reqTxt:'Clear 3 sectors' },
+  { id:'quasar',      name:'Quasar',      hull:'#ffe3a8', glow:'#ffb347', trail:'#ff8a3d',
+    req:() => save.totalCrystals >= 60, reqTxt:'Collect 60 crystals' },
+  { id:'phantom',     name:'Phantom',     hull:'#b8ffd9', glow:'#4dffa6', trail:'#4dffa6',
+    req:() => totalStars() >= 18, reqTxt:'Earn 18 stars' },
+  { id:'singularity', name:'Singularity', hull:'#ffffff', glow:'#ff4d6d', trail:'#ff2e63',
+    req:() => clearedCount() >= 10, reqTxt:'Clear all 10 sectors' }
+];
+const getSkin = id => SKINS.find(s => s.id === id) || SKINS[0];
+
+/* ---- judgement ---------------------------------------------------------
+   The game keeps score of how you flew, and it has opinions about it.    */
+const RANKS = { S:'#ffd166', A:'#4dffa6', B:'#36f2ff', C:'#a05cff', D:'#ff4d6d' };
+
+function gradeRun(timeRatio, crystalRatio, hp, flawless){
+  // S is the only gated rank: everything, unscratched, and quick with it.
+  if(flawless && crystalRatio >= .999 && timeRatio <= .9) return 'S';
+  // Otherwise the grade is weighted, so brilliance on one axis still counts.
+  const timePts = clamp(2 - timeRatio, 0, 1.2);
+  const total = timePts * .40 + crystalRatio * .35 + (hp / 100) * .25 + (flawless ? .25 : 0);
+  if(total >= .86) return 'A';
+  if(total >= .66) return 'B';
+  if(total >= .35) return 'C';
+  return 'D';
+}
+const WIN_TAUNT = {
+  S:['Flawless. There is nothing left to teach you here.',
+     'Perfect run. The singularity never got a word in.',
+     'Untouchable. Do that again and I will start to believe it.'],
+  A:['Clean. Not perfect — clean. You know the difference.',
+     'Sharp flying. One more pass and this is an S.',
+     'Good. Almost great. Almost.'],
+  B:['You got out. Nobody said it had to be pretty.',
+     'Solid, forgettable, survivable. Pick a faster line.',
+     'That will do. It will not impress anyone.'],
+  C:['Scraped through. The hole barely noticed you leaving.',
+     'You escaped on luck more than skill. Luck runs out.',
+     'Slow and scratched. The portal was being generous.'],
+  D:['You survived. That is the kindest thing anyone can say.',
+     'Technically an escape. Spiritually a retreat.',
+     'The sector let you go out of pity. Go again.']
+};
+const DEATH_TAUNT = {
+  'Crossed the event horizon':['The hole won. It usually does.',
+    'You flew into the one thing in the sector that cannot be survived.',
+    'Gravity is not a suggestion.'],
+  'Stranded with empty tanks':['You ran out of fuel in open space. Sit with that.',
+    'No fuel, no thrust, no excuses.',
+    'The tanks were telling you for a while.'],
+  'Torn apart in a gravity shear':['You parked inside a gravity shear and waited.',
+    'The shear had been tearing at you for a while. You had time to leave.',
+    'Red circles on the map are not decoration.'],
+  'The collapse caught you':['Too slow. The sector ate you.',
+    'You had a head start and spent it sightseeing.',
+    'The collapse does not wait for anyone. Especially not you.'],
+  'default':['The sector took the ship apart piece by piece.',
+    'Death by a thousand collisions. Try steering.',
+    'That was not flying. That was falling with opinions.']
+};
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+/* ------------------------------------------------------------- 5. canvas */
+const canvas = $('game');
+const ctx = canvas.getContext('2d', { alpha: false });
+let VW = 0, VH = 0, DPR = 1;
+
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  VW = canvas.clientWidth || window.innerWidth;
+  VH = canvas.clientHeight || window.innerHeight;
+  canvas.width  = Math.max(1, Math.floor(VW * DPR));
+  canvas.height = Math.max(1, Math.floor(VH * DPR));
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+addEventListener('resize', resize);
+addEventListener('orientationchange', () => setTimeout(resize, 220));
+
+/* ---------------------------------------------------------- 5a2. graphics
+   Bloom, sprite caches and a vignette. Quality drops itself on slow
+   hardware so the game stays smooth rather than pretty-but-stuttering.  */
+const FX = {
+  bloom: true, quality: 'high', auto: true,
+  frameAcc: 0, frameN: 0, checked: 0
+};
+
+let bloomA = null, bloomB = null, bloomW = 0, bloomH = 0, vignette = null;
+
+function ensureBuffers(){
+  const w = Math.max(1, Math.floor(canvas.width / 4));
+  const h = Math.max(1, Math.floor(canvas.height / 4));
+  if(!bloomA || bloomW !== w || bloomH !== h){
+    bloomW = w; bloomH = h;
+    bloomA = document.createElement('canvas'); bloomA.width = w; bloomA.height = h;
+    bloomB = document.createElement('canvas'); bloomB.width = w; bloomB.height = h;
+  }
+  if(!vignette || vignette.width !== canvas.width || vignette.height !== canvas.height){
+    vignette = document.createElement('canvas');
+    vignette.width = canvas.width; vignette.height = canvas.height;
+    const g = vignette.getContext('2d');
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+    const grd = g.createRadialGradient(cx, cy, Math.min(cx, cy) * .55, cx, cy, Math.max(cx, cy) * 1.05);
+    grd.addColorStop(0, 'rgba(0,0,0,0)');
+    grd.addColorStop(.7, 'rgba(0,0,0,.18)');
+    grd.addColorStop(1, 'rgba(0,0,0,.52)');
+    g.fillStyle = grd; g.fillRect(0, 0, canvas.width, canvas.height);
+  }
+}
+
+function applyBloom(){
+  if(!FX.bloom) return;
+  ensureBuffers();
+  try{
+    const a = bloomA.getContext('2d'), bb = bloomB.getContext('2d');
+    a.globalCompositeOperation = 'source-over';
+    a.clearRect(0, 0, bloomW, bloomH);
+    a.drawImage(canvas, 0, 0, bloomW, bloomH);
+    // multiplying the pass by itself squares its brightness, which keeps the
+    // highlights and throws away the dim background — a cheap bright-pass
+    a.globalCompositeOperation = 'multiply';
+    a.drawImage(bloomA, 0, 0);
+    a.globalCompositeOperation = 'source-over';
+
+    bb.clearRect(0, 0, bloomW, bloomH);
+    bb.filter = 'blur(5px)';
+    bb.drawImage(bloomA, 0, 0);
+    bb.filter = 'none';
+
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = .5;
+    ctx.drawImage(bloomB, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }catch(e){ FX.bloom = false; }
+}
+
+function drawVignette(){
+  ensureBuffers();
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(vignette, 0, 0);
+  ctx.restore();
+}
+
+/* ---- cached asteroid sprites: drawn once at high resolution ---- */
+const RockSprites = { grey: [], boom: [], built: false };
+function buildRockSprite(seed, boom){
+  const S = 160, c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d');
+  const rng = mulberry32(seed * 7331 + (boom ? 911 : 17));
+  const R = S / 2 - 6;
+  const n = 10 + Math.floor(rng() * 4);
+  const pts = [];
+  for(let i = 0; i < n; i++) pts.push(.70 + rng() * .5);
+
+  g.translate(S / 2, S / 2);
+  g.beginPath();
+  for(let i = 0; i < n; i++){
+    const a = i / n * TAU, rr = R * pts[i];
+    const x = Math.cos(a) * rr, y = Math.sin(a) * rr;
+    i ? g.lineTo(x, y) : g.moveTo(x, y);
+  }
+  g.closePath();
+  g.save();
+  g.clip();
+
+  // body, lit from the upper left
+  const base = g.createRadialGradient(-R * .35, -R * .4, R * .05, 0, 0, R * 1.15);
+  if(boom){ base.addColorStop(0, '#8d4453'); base.addColorStop(.5, '#4e2430'); base.addColorStop(1, '#23101a'); }
+  else    { base.addColorStop(0, '#8395ae'); base.addColorStop(.45, '#495b74'); base.addColorStop(1, '#1b2434'); }
+  g.fillStyle = base;
+  g.fillRect(-R * 1.2, -R * 1.2, R * 2.4, R * 2.4);
+
+  // craters
+  const craters = 7 + Math.floor(rng() * 7);
+  for(let i = 0; i < craters; i++){
+    const a = rng() * TAU, d = rng() * R * .78;
+    const cx = Math.cos(a) * d, cy = Math.sin(a) * d;
+    const cr = R * (.07 + rng() * .18);
+    const sh = g.createRadialGradient(cx - cr * .3, cy - cr * .3, cr * .1, cx, cy, cr);
+    sh.addColorStop(0, 'rgba(0,0,0,.42)');
+    sh.addColorStop(.75, 'rgba(0,0,0,.20)');
+    sh.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = sh;
+    g.beginPath(); g.ellipse(cx, cy, cr, cr * (.72 + rng() * .3), rng() * TAU, 0, TAU); g.fill();
+    // sunlit crater lip
+    g.strokeStyle = 'rgba(200,220,245,.16)';
+    g.lineWidth = Math.max(1, cr * .13);
+    g.beginPath(); g.arc(cx, cy, cr * .96, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+  }
+
+  // speckle
+  for(let i = 0; i < 70; i++){
+    const a = rng() * TAU, d = rng() * R;
+    g.fillStyle = `rgba(${boom ? '255,170,170' : '210,228,250'},${.03 + rng() * .07})`;
+    g.fillRect(Math.cos(a) * d, Math.sin(a) * d, 1.6, 1.6);
+  }
+
+  // warm rim light from the right, as if from the accretion disk
+  const rim = g.createLinearGradient(R * .1, 0, R, 0);
+  rim.addColorStop(0, 'rgba(255,170,90,0)');
+  rim.addColorStop(1, 'rgba(255,186,120,.30)');
+  g.fillStyle = rim; g.fillRect(-R, -R, R * 2, R * 2);
+  // cool fill light from the lower left
+  const fill = g.createLinearGradient(-R, R, 0, 0);
+  fill.addColorStop(0, 'rgba(90,150,255,.18)');
+  fill.addColorStop(1, 'rgba(90,150,255,0)');
+  g.fillStyle = fill; g.fillRect(-R, -R, R * 2, R * 2);
+  g.restore();
+
+  // crisp edge
+  g.beginPath();
+  for(let i = 0; i < n; i++){
+    const a = i / n * TAU, rr = R * pts[i];
+    const x = Math.cos(a) * rr, y = Math.sin(a) * rr;
+    i ? g.lineTo(x, y) : g.moveTo(x, y);
+  }
+  g.closePath();
+  g.strokeStyle = boom ? 'rgba(255,120,140,.55)' : 'rgba(175,205,235,.38)';
+  g.lineWidth = 2; g.stroke();
+  return c;
+}
+function buildRockSprites(){
+  if(RockSprites.built) return;
+  for(let i = 0; i < 10; i++){
+    RockSprites.grey.push(buildRockSprite(i, false));
+    RockSprites.boom.push(buildRockSprite(i, true));
+  }
+  RockSprites.built = true;
+}
+
+/* ---- star sprites ---- */
+const StarSprites = {};
+function buildStarSprite(col){
+  const S = 24, c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  grd.addColorStop(0, col);
+  grd.addColorStop(.28, col.replace('1)', '.55)'));
+  grd.addColorStop(1, col.replace('1)', '0)'));
+  g.fillStyle = grd; g.fillRect(0, 0, S, S);
+  return c;
+}
+function buildStarSprites(){
+  if(StarSprites.white) return;
+  StarSprites.white = buildStarSprite('rgba(255,255,255,1)');
+  StarSprites.blue  = buildStarSprite('rgba(186,214,255,1)');
+  StarSprites.warm  = buildStarSprite('rgba(255,216,186,1)');
+}
+
+/* ------------------------------------------------------- 5b. particle pool */
+const Particles = {
+  pool: [], max: 1100, idx: 0,
+  init(){
+    if(this.pool.length) return;
+    for(let i = 0; i < this.max; i++)
+      this.pool.push({ a:0, x:0, y:0, vx:0, vy:0, life:0, max:1, r:2, col:'#fff', kind:0, drag:.92 });
+  },
+  spawn(x, y, vx, vy, life, r, col, kind, drag){
+    const p = this.pool[this.idx];
+    this.idx = (this.idx + 1) % this.max;
+    p.a = 1; p.x = x; p.y = y; p.vx = vx; p.vy = vy;
+    p.life = life; p.max = life; p.r = r; p.col = col; p.kind = kind || 0;
+    p.drag = drag == null ? .92 : drag;
+  },
+  burst(x, y, n, speed, life, r, col, kind){
+    for(let i = 0; i < n; i++){
+      const a = Math.random() * TAU, s = speed * (.35 + Math.random() * .85);
+      this.spawn(x, y, Math.cos(a) * s, Math.sin(a) * s, life * (.6 + Math.random() * .7), r * (.6 + Math.random() * .8), col, kind);
+    }
+  },
+  update(dt){
+    const pool = this.pool;
+    const holes = World.holes || [];
+    for(let i = 0; i < pool.length; i++){
+      const p = pool[i];
+      if(!p.a) continue;
+      p.life -= dt;
+      if(p.life <= 0){ p.a = 0; continue; }
+      // loose matter falls toward the wells like everything else
+      for(let j = 0; j < holes.length; j++){
+        const h = holes[j];
+        const dx = h.x - p.x, dy = h.y - p.y;
+        const d2 = dx * dx + dy * dy;
+        if(d2 < h.disk * h.disk * 4){
+          const d = Math.sqrt(d2) || 1;
+          const a = Math.min(1800, h.gm * G_CONST / Math.max(d2, h.r * h.r));
+          p.vx += dx / d * a * dt; p.vy += dy / d * a * dt;
+        }
+      }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      const d = Math.pow(p.drag, dt * 60);
+      p.vx *= d; p.vy *= d;
+    }
+  },
+  clear(){ for(const p of this.pool) p.a = 0; }
+};
+Particles.init();
+
+/* ------------------------------------------------------------ 5c. camera */
+const Cam = {
+  x: 0, y: 0, shake: 0, shx: 0, shy: 0,
+  follow(tx, ty, w, h, dt, snap){
+    const hw = VW / 2, hh = VH / 2;
+    let gx = tx - hw, gy = ty - hh;
+    gx = w > VW ? clamp(gx, 0, w - VW) : (w - VW) / 2;
+    gy = h > VH ? clamp(gy, 0, h - VH) : (h - VH) / 2;
+    if(snap){ this.x = gx; this.y = gy; }
+    else{
+      const t = 1 - Math.pow(.0016, dt);
+      this.x = lerp(this.x, gx, t); this.y = lerp(this.y, gy, t);
+    }
+    if(this.shake > 0){
+      this.shake = Math.max(0, this.shake - dt * 26);
+      const m = this.shake;
+      this.shx = rand(-m, m); this.shy = rand(-m, m);
+    } else this.shx = this.shy = 0;
+  },
+  kick(a){ this.shake = Math.min(26, this.shake + a); }
+};
+
+/* ------------------------------------------------------------- 5d. world */
+const SHIP_R = 13;
+const G_CONST = 90;
+const THRUST = 540;
+const BOOST_MULT = 2.15;
+const MAX_SPEED = 900;
+const FUEL_BURN = 6.5;
+const BOOST_FUEL = 5;
+const BOOST_ENERGY = 44;
+const ENERGY_REGEN = 17;
+const STRAND_GRACE = 7;        // seconds of drift allowed on an empty tank
+const COLLAPSE_START = -260;   // where the collapse wall begins, just off-world
+const TURN_RATE = 9.5;         // rad/s the hull can swing through
+const CHAIN_WINDOW = 3.6;      // seconds to grab the next crystal and keep the chain
+
+const World = {
+  level: null, spec: null, rng: null,
+  holes: [], asteroids: [], mines: [], barriers: [], zones: [],
+  crystals: [], pickups: [], portal: null, nebula: null, stars: [],
+  crystalTotal: 0, stormT: 0,
+  collapseX: 0, collapseSpeed: 0, collapseDelay: 0, collapseOn: false,
+
+  build(spec){
+    this.spec = spec;
+    this.level = spec.id;
+    const rng = this.rng = mulberry32(spec.id * 7919 + 13);
+    this.holes = []; this.asteroids = []; this.mines = []; this.barriers = [];
+    this.zones = []; this.crystals = []; this.pickups = []; this.stormT = 0;
+
+    for(const h of (spec.holes || [])){
+      const hole = { x:h.x, y:h.y, gm:h.mass, r:h.r, disk:h.disk, ang:rng() * TAU, spin:.5 + rng() * .5,
+                     gm0:h.mass, r0:h.r, disk0:h.disk,
+                     motes:[], hot:[], flash:0, tilt:-0.22 };
+      seedFeed(hole, rng);
+      this.holes.push(hole);
+    }
+
+    this.portal = { x:spec.portal[0], y:spec.portal[1], r:46, ang:0, open:false };
+
+    /* The Collapse: a wall of event horizon that eats the sector from behind.
+       Speed is derived from the sector's par time so a competent run is never
+       caught — only dawdling is punished. */
+    this.collapseOn = !!spec.collapseSlack;
+    this.collapseX = COLLAPSE_START;
+    if(this.collapseOn){
+      this.collapseDelay = spec.par * .25;
+      const runway = this.portal.x - COLLAPSE_START;
+      this.collapseSpeed = Math.max(26, runway / (spec.collapseSlack * spec.par - this.collapseDelay));
+    }else{
+      this.collapseDelay = Infinity; this.collapseSpeed = 0;
+    }
+
+    // Gravity at a point (magnitude, worst case). Anything the player must fly
+    // to has to sit where thrust can still win, or the spot is a death trap.
+    const gravMag = (x, y) => {
+      let a = 0;
+      for(const h of this.holes){
+        const d2 = Math.max(dist2(x, y, h.x, h.y), 1);
+        a += h.gm * G_CONST / d2;
+      }
+      return a;
+    };
+    const GRAV_SAFE = THRUST * 0.40;   // must be comfortably escapable under thrust
+
+    const free = (x, y, pad, opts) => {
+      opts = opts || {};
+      if(dist2(x, y, spec.start[0], spec.start[1]) < 330 * 330) return false;
+      if(dist2(x, y, this.portal.x, this.portal.y) < 300 * 300) return false;
+      for(const h of this.holes){ const rr = h.r + h.disk * .6 + pad; if(dist2(x, y, h.x, h.y) < rr * rr) return false; }
+      if(x < 90 || y < 90 || x > spec.w - 90 || y > spec.h - 90) return false;
+      if(opts.reachable && gravMag(x, y) > GRAV_SAFE) return false;
+      if(opts.avoidZones){
+        for(const z of this.zones){ const rr = z.r + 40; if(dist2(x, y, z.x, z.y) < rr * rr) return false; }
+      }
+      return true;
+    };
+    // Items the player MUST collect get the strict test; scenery may sit closer.
+    const spot = (pad, opts) => {
+      for(let i = 0; i < 420; i++){
+        const x = rng() * spec.w, y = rng() * spec.h;
+        if(free(x, y, pad || 0, opts)) return [x, y];
+      }
+      // fall back to a guaranteed-safe lane between start and portal
+      for(let i = 0; i < 300; i++){
+        const t = rng(), off = (rng() * 2 - 1) * Math.min(spec.h * .34, 420);
+        const x = lerp(spec.start[0], this.portal.x, t);
+        const y = lerp(spec.start[1], this.portal.y, t) + off;
+        if(x > 90 && y > 90 && x < spec.w - 90 && y < spec.h - 90 && gravMag(x, y) <= GRAV_SAFE) return [x, y];
+      }
+      return [spec.w * .5, spec.h * .12];
+    };
+    const REACH = { reachable: true, avoidZones: true };
+
+    // asteroids (plain + explosive)
+    const mkRock = (explosive) => {
+      const [x, y] = spot(40);
+      const r = explosive ? rand(20, 30) : rand(15, 42);
+      const pts = [], n = 8 + Math.floor(rng() * 4);
+      for(let i = 0; i < n; i++) pts.push(.72 + rng() * .5);
+      const sp = spec.drift || 0;
+      this.asteroids.push({
+        x, y, vx: (rng() * 2 - 1) * sp, vy: (rng() * 2 - 1) * sp, r,
+        ang: rng() * TAU, spin: (rng() * 2 - 1) * 1.1, pts, explosive: !!explosive, fuse: 0, dead: false
+      });
+    };
+    for(let i = 0; i < (spec.asteroids || 0); i++) mkRock(false);
+    for(let i = 0; i < (spec.rocks || 0); i++) mkRock(true);
+
+    for(let i = 0; i < (spec.mines || 0); i++){
+      const [x, y] = spot(80);
+      this.mines.push({ x, y, r:13, trig:74, blink:rng() * TAU, armT:0, dead:false });
+    }
+    for(let i = 0; i < (spec.barriers || 0); i++){
+      const [x, y] = spot(110);
+      this.barriers.push({ x, y, len: rand(130, 240), ang: rng() * TAU, spin: (rng() < .5 ? -1 : 1) * rand(.25, .62), th: 7, phase: rng() * TAU });
+    }
+    for(let i = 0; i < (spec.zones || 0); i++){
+      const [x, y] = spot(170);
+      this.zones.push({ x, y, r: rand(150, 250), pull: rand(110, 190), ang: rng() * TAU });
+    }
+    for(let i = 0; i < (spec.crystals || 0); i++){
+      const [x, y] = spot(34, REACH);
+      this.crystals.push({ x, y, phase: rng() * TAU, got: false });
+    }
+    this.crystalTotal = this.crystals.length;
+
+    const addPick = (type, n) => {
+      for(let i = 0; i < n; i++){ const [x, y] = spot(34, REACH); this.pickups.push({ x, y, type, phase: rng() * TAU, got: false }); }
+    };
+    addPick('fuel',  spec.fuelPacks || 0);
+    addPick('shield', spec.shields || 0);
+    addPick('grav',  spec.gravPacks || 0);
+
+    this.makeStars(rng);
+    this.buildNebula();
+  },
+
+  makeStars(rng){
+    this.stars = [];
+    const layers = [
+      { n: 150, sp: .22, sz: .9,  a: .45 },
+      { n: 110, sp: .45, sz: 1.3, a: .68 },
+      { n: 70,  sp: .78, sz: 1.9, a: .95 }
+    ];
+    for(const L of layers){
+      const arr = [];
+      for(let i = 0; i < L.n; i++)
+        arr.push({ x: rng() * 1400, y: rng() * 1400, r: L.sz * (.5 + rng()), tw: rng() * TAU, hue: rng() });
+      this.stars.push({ pts: arr, sp: L.sp, a: L.a });
+    }
+  },
+
+  buildNebula(){
+    const spec = this.spec; if(!spec) return;
+    const w = 1024, h = 1024;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    const rng = mulberry32(spec.id * 104729 + 7);
+    g.fillStyle = spec.tint; g.fillRect(0, 0, w, h);
+    const cols = ['rgba(160,92,255,', 'rgba(54,242,255,', 'rgba(255,77,133,', 'rgba(60,90,255,'];
+    // every blob is painted in a 3x3 wrap so the tile edges match seamlessly
+    const wrapPaint = (fn) => { for(let ox = -1; ox <= 1; ox++) for(let oy = -1; oy <= 1; oy++) fn(ox * w, oy * h); };
+    for(let i = 0; i < 14; i++){
+      const bx = rng() * w, by = rng() * h, r = (0.16 + rng() * .32) * w;
+      const col = cols[Math.floor(rng() * cols.length)];
+      const a0 = 0.05 + rng() * .08;
+      wrapPaint((dx, dy) => {
+        const x = bx + dx, y = by + dy;
+        if(x < -r || y < -r || x > w + r || y > h + r) return;
+        const grd = g.createRadialGradient(x, y, 0, x, y, r);
+        grd.addColorStop(0, col + a0 + ')');
+        grd.addColorStop(.55, col + '0.025)');
+        grd.addColorStop(1, col + '0)');
+        g.fillStyle = grd; g.fillRect(x - r, y - r, r * 2, r * 2);
+      });
+    }
+    for(let i = 0; i < 3; i++){
+      const bx = rng() * w, by = rng() * h, r = 16 + rng() * 30, hue = Math.floor(rng() * 360);
+      wrapPaint((dx, dy) => {
+        const x = bx + dx, y = by + dy;
+        if(x < -r || y < -r || x > w + r || y > h + r) return;
+        const grd = g.createRadialGradient(x - r * .35, y - r * .35, r * .12, x, y, r);
+        grd.addColorStop(0, `hsla(${hue},70%,66%,.42)`);
+        grd.addColorStop(.7, `hsla(${hue},70%,34%,.22)`);
+        grd.addColorStop(1, `hsla(${hue},70%,18%,0)`);
+        g.fillStyle = grd; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+      });
+    }
+    this.nebula = c;
+  }
+};
+
+/* ---- matter spiralling in: the hole is always eating something ---- */
+function seedFeed(h, rng){
+  const R = h.disk;
+  h.motes = [];
+  for(let i = 0; i < 64; i++){
+    h.motes.push({
+      a: rng() * TAU,
+      r: h.r * 1.4 + rng() * (R - h.r * 1.4),
+      vr: 8 + rng() * 18,
+      w: (.5 + rng() * .7),
+      len: .07 + rng() * .16,
+      wob: rng() * TAU
+    });
+  }
+  h.hot = [];
+  for(let i = 0; i < 3; i++)
+    h.hot.push({ a: rng() * TAU, r: h.r * (2.0 + rng() * 2.4), w: .5 + rng() * .8, s: .6 + rng() * .8 });
+}
+
+/* Everything it swallows makes it a little bigger. Slow, capped, but you
+   can see the horizon creep outward over the course of a long run. */
+function growHoles(){
+  const gR = 1 + Math.min(.22, Game.time * .0018);
+  const gM = 1 + Math.min(.12, Game.time * .0010);
+  for(const h of World.holes){
+    if(h.r0 == null) continue;
+    h.r = h.r0 * gR;
+    h.disk = h.disk0 * gR;
+    h.gm = h.gm0 * gM;
+  }
+}
+
+function updateFeed(dt){
+  for(const h of World.holes){
+    h.flash = Math.max(0, h.flash - dt * 2.4);
+    const R = h.disk, inner = h.r * 1.04;
+    for(const m of h.motes){
+      // Keplerian-ish: the closer in, the faster it whips round
+      const k = Math.sqrt(R / Math.max(inner, m.r));
+      m.a += m.w * k * dt;
+      // infall accelerates as it nears the horizon
+      m.r -= m.vr * dt * (1 + Math.pow(1 - clamp((m.r - inner) / (R - inner), 0, 1), 2) * 5);
+      m.wob += dt * 3;
+      if(m.r <= inner){
+        // swallowed — flare at the lip and respawn out at the rim
+        m.r = R * (.82 + Math.random() * .2);
+        m.a = Math.random() * TAU;
+        m.vr = 8 + Math.random() * 18;
+        h.flash = Math.min(1, h.flash + .22);
+      }
+    }
+    for(const s2 of h.hot){
+      const k = Math.sqrt(R / Math.max(inner, s2.r));
+      s2.a += s2.w * k * dt * .8;
+    }
+  }
+}
+
+/* --------------------------------------------------------------- 5e. ship */
+const Ship = {
+  x:0, y:0, vx:0, vy:0, ang:-Math.PI/2, hp:100, fuel:100, energy:100,
+  shieldT:0, gravT:0, invuln:0, alive:true, thrust:0, boosting:false, trailT:0,
+  stranded:false, strandedT:0, bank:0, turning:0,
+
+  reset(spec){
+    this.x = spec.start[0]; this.y = spec.start[1];
+    this.vx = 0; this.vy = 0; this.ang = 0;
+    this.hp = 100; this.fuel = spec.startFuel || 100; this.energy = 100;
+    this.shieldT = 0; this.gravT = 0; this.invuln = 1.2; this.alive = true;
+    this.thrust = 0; this.boosting = false; this.trailT = 0;
+    this.stranded = false; this.strandedT = 0; this.bank = 0; this.turning = 0;
+  },
+  damage(amount, cause){
+    if(!this.alive || this.invuln > 0) return false;
+    if(this.shieldT > 0){
+      this.shieldT = 0;
+      Particles.burst(this.x, this.y, 26, 240, .55, 3, '#36f2ff', 1);
+      Audio2.sfx.shield(); Cam.kick(7); this.invuln = .7;
+      UI.toast('Shield absorbed the hit');
+      return false;
+    }
+    this.hp -= amount; this.invuln = .6; Game.tookDamage = true;
+    Game.hitStop = Math.max(Game.hitStop, Math.min(.11, .045 + amount * .003));
+    Cam.kick(Math.min(16, 4 + amount * .4));
+    Audio2.sfx.hit();
+    Particles.burst(this.x, this.y, 14, 180, .4, 2.5, '#ff6b88', 0);
+    $('dangerVig').style.opacity = '.85';
+    setTimeout(() => { if(Game.state === 'playing') $('dangerVig').style.opacity = ''; }, 170);
+    if(this.hp <= 0){ this.hp = 0; Game.die(cause || 'Hull breach'); return true; }
+    return false;
+  }
+};
+
+/* ---------------------------------------------------- 6. physics / update */
+function gravityAt(x, y, resist){
+  let ax = 0, ay = 0, danger = 0, nearest = Infinity;
+  for(const h of World.holes){
+    const dx = h.x - x, dy = h.y - y;
+    let d2 = dx * dx + dy * dy;
+    const minD = h.r * .92;
+    if(d2 < minD * minD) d2 = minD * minD;
+    const d = Math.sqrt(d2);
+    let a = h.gm * G_CONST / d2;
+    if(a > 2600) a = 2600;
+    ax += dx / d * a; ay += dy / d * a;
+    const prox = clamp(1 - (d - h.r) / (h.disk * 2.6), 0, 1);
+    if(prox > danger) danger = prox;
+    if(d - h.r < nearest) nearest = d - h.r;
+  }
+  for(const z of World.zones){
+    const dx = z.x - x, dy = z.y - y;
+    const d = Math.hypot(dx, dy) || 1;
+    if(d < z.r){
+      const f = (1 - d / z.r) * z.pull;
+      ax += dx / d * f; ay += dy / d * f;
+      danger = Math.max(danger, .35 * (1 - d / z.r));
+    }
+  }
+  const k = resist ? .34 : 1;
+  return { ax: ax * k, ay: ay * k, danger, nearest };
+}
+
+/* circle vs capsule(segment) test — returns normal+depth or null */
+function segHit(px, py, pr, x1, y1, x2, y2, th){
+  const dx = x2 - x1, dy = y2 - y1;
+  const len2 = dx * dx + dy * dy || 1;
+  let t = ((px - x1) * dx + (py - y1) * dy) / len2;
+  t = clamp(t, 0, 1);
+  const cx = x1 + dx * t, cy = y1 + dy * t;
+  const ddx = px - cx, ddy = py - cy;
+  const d = Math.hypot(ddx, ddy);
+  const rad = pr + th;
+  if(d < rad){
+    const n = d || 1;
+    return { nx: ddx / n, ny: ddy / n, depth: rad - d };
+  }
+  return null;
+}
+
+function explodeRock(a){
+  a.dead = true;
+  Audio2.sfx.explode();
+  Cam.kick(13);
+  Game.hitStop = Math.max(Game.hitStop, .09);
+  Particles.burst(a.x, a.y, 34, 330, .75, 4, '#ffb36b', 1);
+  Particles.burst(a.x, a.y, 20, 190, 1.0, 3, '#ff4d6d', 0);
+  const d = Math.hypot(Ship.x - a.x, Ship.y - a.y);
+  const R = a.r * 5.2;
+  if(d < R && Ship.alive){
+    const f = 1 - d / R;
+    const n = d || 1;
+    Ship.vx += (Ship.x - a.x) / n * 420 * f;
+    Ship.vy += (Ship.y - a.y) / n * 420 * f;
+    Ship.damage(26 * f, 'Caught in a blast');
+  }
+}
+function detonateMine(m){
+  m.dead = true;
+  Audio2.sfx.mine(); Cam.kick(15);
+  Game.hitStop = Math.max(Game.hitStop, .1);
+  Particles.burst(m.x, m.y, 40, 380, .8, 4, '#ff9f4d', 1);
+  Particles.burst(m.x, m.y, 24, 220, 1.1, 3, '#ff2e63', 0);
+  const d = Math.hypot(Ship.x - m.x, Ship.y - m.y), R = 150;
+  if(d < R && Ship.alive){
+    const f = 1 - d / R, n = d || 1;
+    Ship.vx += (Ship.x - m.x) / n * 480 * f;
+    Ship.vy += (Ship.y - m.y) / n * 480 * f;
+    Ship.damage(32 * f, 'Space mine detonation');
+  }
+}
+
+function updateWorld(dt){
+  const spec = World.spec;
+
+  /* ---- input → thrust ---- */
+  pollInput();
+  const want = Math.hypot(Input.ax, Input.ay);
+  const hasFuel = Ship.fuel > 0;
+  const wantBoost = Input.boost && Ship.energy > 1 && hasFuel && want > .05;
+  Ship.boosting = wantBoost;
+  Ship.thrust = hasFuel ? want : 0;
+
+  /* The hull has mass: it swings round to a new heading at a finite rate and
+     can only push along the way its engines point. */
+  let headingErr = 0;
+  if(want > .05 && Ship.alive){
+    const desired = Math.atan2(Input.ay, Input.ax);
+    let diff = desired - Ship.ang;
+    while(diff > Math.PI) diff -= TAU;
+    while(diff < -Math.PI) diff += TAU;
+    const step = clamp(diff, -TURN_RATE * dt, TURN_RATE * dt);
+    Ship.ang += step;
+    while(Ship.ang > Math.PI) Ship.ang -= TAU;
+    while(Ship.ang < -Math.PI) Ship.ang += TAU;
+    headingErr = diff;
+    Ship.turning = clamp(diff / (TURN_RATE * .22), -1, 1);
+  }else{
+    Ship.turning = lerp(Ship.turning, 0, 1 - Math.pow(.02, dt));
+  }
+  // the airframe rolls into the turn and levels out again
+  Ship.bank = lerp(Ship.bank, Ship.turning, 1 - Math.pow(.0009, dt));
+
+  if(Ship.thrust > .05 && Ship.alive){
+    const mult = wantBoost ? BOOST_MULT : 1;
+    /* The ship always accelerates the way you pressed, whatever way it is
+       facing — pressing left always means left. The hull still swings round
+       to point that way, and thrust is a little weaker while it is still
+       slewing, which keeps the weight without making the controls a puzzle. */
+    const align = .78 + .22 * Math.max(0, Math.cos(headingErr));
+    Ship.vx += Input.ax * THRUST * mult * align * dt;
+    Ship.vy += Input.ay * THRUST * mult * align * dt;
+    Ship.fuel = Math.max(0, Ship.fuel - (FUEL_BURN * (spec.fuelBurn || 1) + (wantBoost ? BOOST_FUEL : 0)) * Ship.thrust * dt);
+    if(wantBoost){
+      Ship.energy = Math.max(0, Ship.energy - BOOST_ENERGY * dt);
+      if(Math.random() < .55) Particles.spawn(
+        Ship.x - Math.cos(Ship.ang) * 16 + rand(-4, 4), Ship.y - Math.sin(Ship.ang) * 16 + rand(-4, 4),
+        -Math.cos(Ship.ang) * rand(60, 200) + rand(-40, 40), -Math.sin(Ship.ang) * rand(60, 200) + rand(-40, 40),
+        .45, 3.4, getSkin(save.skin).trail, 1, .9);
+    }
+    Ship.trailT -= dt;
+    if(Ship.trailT <= 0){
+      Ship.trailT = .018;
+      Particles.spawn(
+        Ship.x - Math.cos(Ship.ang) * 14, Ship.y - Math.sin(Ship.ang) * 14,
+        -Math.cos(Ship.ang) * rand(40, 120) + rand(-30, 30), -Math.sin(Ship.ang) * rand(40, 120) + rand(-30, 30),
+        .34, 2.6, getSkin(save.skin).trail, 1, .88);
+    }
+  }
+  if(!wantBoost) Ship.energy = Math.min(100, Ship.energy + ENERGY_REGEN * dt);
+  /* Empty tank = no thrust, so the ship can only drift. If it is still
+     coasting it may yet reach a pod, so give a short, visible grace window
+     rather than ending the run the instant the tank hits zero. */
+  if(Ship.alive){
+    if(Ship.fuel <= 0){
+      if(!Ship.stranded){
+        Ship.stranded = true; Ship.strandedT = STRAND_GRACE;
+        UI.toast('Tanks dry — drifting'); Audio2.sfx.warn();
+        Voice.say('Captain, the tanks are dry. We are adrift.', 'dry', 14);
+      }else{
+        Ship.strandedT -= dt;
+        if(Ship.strandedT <= 0){ Game.die('Stranded with empty tanks'); return; }
+      }
+    }else if(Ship.stranded){
+      Ship.stranded = false; Ship.strandedT = 0; UI.toast('Fuel restored');
+    }
+  }
+
+  /* ---- gravity on the ship ---- */
+  const g = gravityAt(Ship.x, Ship.y, Ship.gravT > 0);
+  Ship.vx += g.ax * dt; Ship.vy += g.ay * dt;
+  Game.danger = g.danger;
+
+  /* Once a well pulls harder than you can casually fly out of, say so and
+     name the way out, rather than letting the player wonder why they are
+     sliding sideways. */
+  const pull = Math.hypot(g.ax, g.ay);
+  const locked = pull > THRUST * .42;
+  if(locked && !Game.gravLock && Ship.alive){
+    Game.gravLock = true;
+    if(Game.gravWarnT <= 0){
+      Game.gravWarnT = 9;
+      UI.toast(isTouchDevice() ? 'GRAVITY LOCK — HOLD BOOST TO BREAK FREE'
+                               : 'GRAVITY LOCK — HOLD SPACE TO BOOST FREE');
+      Audio2.sfx.warn();
+      Voice.say('Captain, the singularity has us. Full thrust, now.', 'gravlock', 14);
+    }
+  }else if(!locked && pull < THRUST * .30) Game.gravLock = false;
+  if(pull > THRUST * .22 && pull <= THRUST * .42 && Ship.alive)
+    Voice.say('Captain, we are drifting toward the black hole. Use full thrust.', 'nearhole', 26);
+  Game.gravWarnT = Math.max(0, Game.gravWarnT - dt);
+  Game.gravPull = pull;
+
+  /* ---- integrate + drag + clamp ---- */
+  /* Normal flight damps hard so the ship stays controllable. With the engine
+     dead there is nothing to damp with, so a stranded ship keeps its momentum
+     and can genuinely coast to a fuel pod during the grace window. */
+  const dragF = Math.pow(Ship.stranded ? .995 : .86, dt * 8);
+  Ship.vx *= dragF; Ship.vy *= dragF;
+  const sp = Math.hypot(Ship.vx, Ship.vy);
+  if(sp > MAX_SPEED){ Ship.vx = Ship.vx / sp * MAX_SPEED; Ship.vy = Ship.vy / sp * MAX_SPEED; }
+  Ship.x += Ship.vx * dt; Ship.y += Ship.vy * dt;
+
+  /* world bounds: soft bounce so the ship never escapes play space */
+  const B = SHIP_R;
+  if(Ship.x < B){ Ship.x = B; Ship.vx = Math.abs(Ship.vx) * .45; }
+  if(Ship.y < B){ Ship.y = B; Ship.vy = Math.abs(Ship.vy) * .45; }
+  if(Ship.x > spec.w - B){ Ship.x = spec.w - B; Ship.vx = -Math.abs(Ship.vx) * .45; }
+  if(Ship.y > spec.h - B){ Ship.y = spec.h - B; Ship.vy = -Math.abs(Ship.vy) * .45; }
+
+  Ship.invuln = Math.max(0, Ship.invuln - dt);
+  Ship.shieldT = Math.max(0, Ship.shieldT - dt);
+  Ship.gravT = Math.max(0, Ship.gravT - dt);
+
+  /* ---- black holes: horizon + disk spin + hum ---- */
+  let hum = 0;
+  for(const h of World.holes){
+    h.ang += h.spin * dt;
+    const d = Math.hypot(Ship.x - h.x, Ship.y - h.y);
+    hum = Math.max(hum, clamp(1 - (d - h.r) / (h.disk * 3), 0, 1));
+    if(d < h.r + SHIP_R * .4 && Ship.alive){
+      Game.die('Crossed the event horizon', h);
+      return;
+    }
+  }
+  // skimming the lip of a well is the bravest thing you can do in this game
+  for(const h of World.holes){
+    const d = Math.hypot(Ship.x - h.x, Ship.y - h.y);
+    const lip = h.r + h.disk * .42;
+    if(d < lip && d > h.r + 12){
+      Game.skimT += dt;
+      if(Game.skimT > .28){
+        Game.skimT = 0; Game.closeCalls++; Game.score += 40;
+        Particles.spawn(Ship.x, Ship.y, 0, 0, .5, 4, '#ffb36b', 1, .9);
+        Audio2.sfx.graze();
+      }
+    }
+  }
+  growHoles();
+  updateFeed(dt);
+  Audio2.setHole(hum, Game.danger);
+  Audio2.setEngine(Ship.thrust, Ship.boosting);
+
+  /* ---- zones drain hull slowly ---- */
+  let inZone = false;
+  for(const z of World.zones){
+    z.ang += dt * .4;
+    if(dist2(Ship.x, Ship.y, z.x, z.y) < z.r * z.r && Ship.alive){
+      inZone = true;
+      if(Ship.invuln <= 0 && Ship.shieldT <= 0){
+        Game.zoneBurn += dt;
+        if(Game.zoneBurn > .9){
+          Game.zoneBurn = 0; Ship.hp -= 3;
+          Audio2.sfx.shear();
+          Particles.burst(Ship.x, Ship.y, 5, 110, .35, 2, '#ff6b88', 0);
+          if(Ship.hp <= 0){ Ship.hp = 0; Game.die('Torn apart in a gravity shear'); return; }
+        }
+      }
+    }
+  }
+  if(inZone && !Game.zoneIn && Ship.alive){
+    Game.zoneIn = true;
+    if(Game.zoneWarnT <= 0){
+      Game.zoneWarnT = 8;
+      UI.toast(Ship.shieldT > 0 ? 'GRAVITY SHEAR — SHIELD HOLDING' : 'GRAVITY SHEAR — HULL TEARING, GET OUT');
+      Audio2.sfx.warn();
+      if(Ship.shieldT <= 0) Voice.say('Captain, gravity shear. The hull is tearing. Get us out.', 'shear', 14);
+    }
+  }else if(!inZone) Game.zoneIn = false;
+  Game.zoneWarnT = Math.max(0, Game.zoneWarnT - dt);
+  Game.inZone = inZone;
+
+  /* ---- asteroids ---- */
+  const storm = spec.storm;
+  if(storm){
+    World.stormT -= dt;
+    if(World.stormT <= 0 && World.asteroids.length < (spec.asteroids || 0) + 26){
+      World.stormT = 1 / storm.rate;
+      const fromLeft = Math.random() < .5;
+      const y = rand(60, spec.h - 60);
+      const pts = []; for(let i = 0; i < 9; i++) pts.push(.72 + Math.random() * .5);
+      World.asteroids.push({
+        x: fromLeft ? -40 : spec.w + 40, y,
+        vx: (fromLeft ? 1 : -1) * storm.speed * rand(.75, 1.3), vy: rand(-40, 40),
+        r: rand(14, 34), ang: rand(0, TAU), spin: rand(-1, 1), pts,
+        explosive: Math.random() < .12, fuse: 0, dead: false, transient: true
+      });
+    }
+  }
+
+  for(let i = World.asteroids.length - 1; i >= 0; i--){
+    const a = World.asteroids[i];
+    const ga = gravityAt(a.x, a.y, false);
+    a.vx += ga.ax * dt * .85; a.vy += ga.ay * dt * .85;
+    const asp = Math.hypot(a.vx, a.vy);
+    if(asp > 620){ a.vx = a.vx / asp * 620; a.vy = a.vy / asp * 620; }
+    a.x += a.vx * dt; a.y += a.vy * dt;
+    a.ang += a.spin * dt;
+
+    // consumed by a hole
+    let eaten = false;
+    for(const h of World.holes){
+      if(dist2(a.x, a.y, h.x, h.y) < (h.r + a.r * .4) * (h.r + a.r * .4)){
+        Particles.burst(a.x, a.y, 16, 150, .7, 3, '#ffd9a0', 1);
+        Particles.burst(a.x, a.y, 10, 90, 1.0, 2.2, '#ff9f4d', 0);
+        h.flash = 1;                       // the lip lights up as it goes down
+        Audio2.sfx.swallow(1 - clamp(Math.hypot(Ship.x - h.x, Ship.y - h.y) / (h.disk * 4), 0, 1));
+        eaten = true; break;
+      }
+    }
+    if(eaten){ World.asteroids.splice(i, 1); continue; }
+
+    if(a.transient && (a.x < -260 || a.x > spec.w + 260 || a.y < -260 || a.y > spec.h + 260)){
+      World.asteroids.splice(i, 1); continue;
+    }
+    if(!a.transient){
+      if(a.x < a.r){ a.x = a.r; a.vx = Math.abs(a.vx); }
+      if(a.y < a.r){ a.y = a.r; a.vy = Math.abs(a.vy); }
+      if(a.x > spec.w - a.r){ a.x = spec.w - a.r; a.vx = -Math.abs(a.vx); }
+      if(a.y > spec.h - a.r){ a.y = spec.h - a.r; a.vy = -Math.abs(a.vy); }
+    }
+
+    if(!Ship.alive) continue;
+    const rr = a.r + SHIP_R;
+    // a near miss at speed is a close call — nerve is worth points
+    const grazeR = rr + 26;
+    if(!a.grazed && dist2(Ship.x, Ship.y, a.x, a.y) < grazeR * grazeR
+       && dist2(Ship.x, Ship.y, a.x, a.y) > rr * rr
+       && Math.hypot(Ship.vx, Ship.vy) > 170){
+      a.grazed = true; Game.closeCalls++; Game.score += 15;
+      Particles.spawn(Ship.x, Ship.y, 0, 0, .4, 3, '#ffd166', 1, .9);
+      if(Game.closeCalls % 5 === 0){ UI.toast(`${Game.closeCalls} close calls`); Audio2.sfx.graze(); }
+    }
+    if(dist2(Ship.x, Ship.y, a.x, a.y) < rr * rr){
+      if(a.explosive){ explodeRock(a); World.asteroids.splice(i, 1); continue; }
+      const nx = (Ship.x - a.x), ny = (Ship.y - a.y);
+      const n = Math.hypot(nx, ny) || 1;
+      const ux = nx / n, uy = ny / n;
+      const rel = (Ship.vx - a.vx) * ux + (Ship.vy - a.vy) * uy;
+      // separate
+      Ship.x = a.x + ux * rr; Ship.y = a.y + uy * rr;
+      if(rel < 0){
+        Ship.vx -= 1.6 * rel * ux; Ship.vy -= 1.6 * rel * uy;
+        a.vx += rel * ux * .45; a.vy += rel * uy * .45;
+        const impact = Math.abs(rel);
+        if(impact > 55){
+          Ship.damage(clamp(impact * .055, 4, 30), 'Asteroid impact');
+          Particles.burst(Ship.x, Ship.y, 10, 150, .4, 2.4, '#cdd9e8', 0);
+        }
+      }
+    }
+  }
+
+  /* ---- mines ---- */
+  for(let i = World.mines.length - 1; i >= 0; i--){
+    const m = World.mines[i];
+    m.blink += dt * 4;
+    if(!Ship.alive){ continue; }
+    const d2m = dist2(Ship.x, Ship.y, m.x, m.y);
+    if(d2m < m.trig * m.trig){
+      m.armT += dt;
+      if(m.armT > .55 || d2m < (m.r + SHIP_R) * (m.r + SHIP_R)){ detonateMine(m); World.mines.splice(i, 1); }
+    } else m.armT = Math.max(0, m.armT - dt);
+  }
+
+  /* ---- energy barriers ---- */
+  for(const b of World.barriers){
+    b.ang += b.spin * dt;
+    b.phase += dt;
+    if(!Ship.alive) continue;
+    const hl = b.len / 2;
+    const x1 = b.x - Math.cos(b.ang) * hl, y1 = b.y - Math.sin(b.ang) * hl;
+    const x2 = b.x + Math.cos(b.ang) * hl, y2 = b.y + Math.sin(b.ang) * hl;
+    const hit = segHit(Ship.x, Ship.y, SHIP_R, x1, y1, x2, y2, b.th);
+    if(hit){
+      Ship.x += hit.nx * hit.depth; Ship.y += hit.ny * hit.depth;
+      const dot = Ship.vx * hit.nx + Ship.vy * hit.ny;
+      if(dot < 0){ Ship.vx -= 1.75 * dot * hit.nx; Ship.vy -= 1.75 * dot * hit.ny; }
+      if(Ship.invuln <= 0){
+        Audio2.sfx.barrier();
+        Ship.damage(9, 'Burned on an energy barrier');
+        Particles.burst(Ship.x, Ship.y, 12, 200, .35, 2.4, '#36f2ff', 1);
+      }
+    }
+  }
+
+  /* ---- collectibles ---- */
+  for(const c of World.crystals){
+    if(c.got) continue;
+    c.phase += dt * 2.4;
+    const rr = SHIP_R + 17;
+    if(dist2(Ship.x, Ship.y, c.x, c.y) < rr * rr){
+      c.got = true; Game.crystals++;
+      // chaining crystals quickly is worth steadily more
+      Game.chain = Game.chainT > 0 ? Game.chain + 1 : 1;
+      Game.chainT = CHAIN_WINDOW;
+      Game.bestChain = Math.max(Game.bestChain, Game.chain);
+      const mult = Math.min(4, 1 + (Game.chain - 1) * .25);
+      Game.score += Math.round(100 * mult);
+      save.totalCrystals++;
+      Audio2.sfx.crystal(Math.min(8, Game.chain));
+      if(Game.chain === 4) UI.toast('Chain x2 — keep going');
+      else if(Game.chain === 8) UI.toast('Chain x2.75 — do not stop');
+      else if(Game.chain === 13) UI.toast('CHAIN x4 — MAXIMUM');
+      Particles.burst(c.x, c.y, 18, 180, .55, 2.6, '#36f2ff', 1);
+      Particles.burst(c.x, c.y, 8, 90, .8, 2, '#ffffff', 1);
+      if(World.portal && !World.portal.open && Game.crystals >= Game.requiredNow){
+        UI.toast('Portal online');
+        Audio2.sfx.portal();
+        Voice.say('Portal online, Captain. Get us out of here.', 'portal', 25);
+      }
+    }
+  }
+  for(const p of World.pickups){
+    if(p.got) continue;
+    p.phase += dt * 2;
+    const rr = SHIP_R + 18;
+    if(dist2(Ship.x, Ship.y, p.x, p.y) < rr * rr){
+      p.got = true;
+      if(p.type === 'fuel'){ Ship.fuel = Math.min(100, Ship.fuel + 45); Audio2.sfx.fuel(); UI.toast('Fuel +45'); Particles.burst(p.x, p.y, 14, 150, .5, 2.6, '#ffd166', 1); }
+      else if(p.type === 'shield'){ Ship.shieldT = 14; Audio2.sfx.shield(); UI.toast('Shield online — 14s'); Particles.burst(p.x, p.y, 18, 170, .6, 3, '#36f2ff', 1); }
+      else { Ship.gravT = 12; Audio2.sfx.grav(); UI.toast('Gravity resist — 12s'); Particles.burst(p.x, p.y, 18, 170, .6, 3, '#a05cff', 1); }
+      Game.score += 25;
+    }
+  }
+
+  /* ---- THE COLLAPSE: the wall that eats the sector from behind ---- */
+  if(World.collapseOn && Ship.alive){
+    if(Game.time > World.collapseDelay){
+      if(!Game.collapseWarned){
+        Game.collapseWarned = true;
+        UI.toast('THE COLLAPSE HAS BEGUN — RUN');
+        Audio2.sfx.collapse();
+        Voice.say('Captain, the sector is collapsing behind us. Run.', 'collapse', 20);
+      }
+      // it creeps faster the longer you linger
+      World.collapseSpeed *= Math.pow(1.004, dt * 60 / 60);
+      World.collapseX += World.collapseSpeed * dt;
+    }
+    // everything it passes is gone
+    const cx = World.collapseX;
+    for(let i = World.asteroids.length - 1; i >= 0; i--){
+      if(World.asteroids[i].x < cx - 30){
+        Particles.burst(World.asteroids[i].x, World.asteroids[i].y, 6, 90, .5, 2.2, '#a05cff', 1);
+        World.asteroids.splice(i, 1);
+      }
+    }
+    for(let i = World.mines.length - 1; i >= 0; i--)
+      if(World.mines[i].x < cx - 30) World.mines.splice(i, 1);
+    for(const c of World.crystals)
+      if(!c.got && !c.eaten && c.x < cx - 10){
+        c.eaten = true; c.got = true;        // lost, not collected
+        Particles.burst(c.x, c.y, 10, 120, .6, 2.4, '#a05cff', 1);
+      }
+    for(const pk of World.pickups)
+      if(!pk.got && pk.x < cx - 10) pk.got = true;
+
+    if(Ship.x < cx){ Game.die('The collapse caught you'); return; }
+    Game.collapseGap = Ship.x - cx;
+    Game.danger = Math.max(Game.danger, clamp(1 - Game.collapseGap / 900, 0, 1));
+  }
+
+  /* ---- portal ---- */
+  const po = World.portal;
+  po.ang += dt * 1.1;
+  // never let the collapse make a sector unwinnable: the quota can only ask
+  // for crystals that are still obtainable
+  let left = 0;
+  for(const c of World.crystals) if(!c.got) left++;
+  Game.requiredNow = Math.min(spec.required || 0, Game.crystals + left);
+  po.open = Game.crystals >= Game.requiredNow;
+  if(Ship.alive && dist2(Ship.x, Ship.y, po.x, po.y) < (po.r + SHIP_R) * (po.r + SHIP_R)){
+    if(po.open) Game.complete();
+    else if(Game.portalNagT <= 0){
+      Game.portalNagT = 2.2;
+      UI.toast(`Need ${Game.requiredNow - Game.crystals} more ◆`);
+    }
+  }
+  Game.portalNagT = Math.max(0, Game.portalNagT - dt);
+
+  // chain decays if you dawdle between crystals
+  if(Game.chainT > 0){
+    Game.chainT -= dt;
+    if(Game.chainT <= 0) Game.chain = 0;
+  }
+
+  // a heartbeat that quickens as the collapse closes in
+  if(World.collapseOn && Game.collapseWarned && Ship.alive){
+    const gap = Game.collapseGap;
+    if(gap < 2000){
+      Game.pulseT -= dt;
+      if(Game.pulseT <= 0){
+        Game.pulseT = lerp(.26, 1.4, clamp(gap / 2000, 0, 1));
+        Audio2.sfx.pulse(clamp(1 - gap / 2000, 0, 1));
+      }
+    }
+  }
+
+  Particles.update(dt);
+}
+
+/* -------------------------------------------------------------- 7. render */
+function worldToScreen(x, y){ return [x - Cam.x + Cam.shx, y - Cam.y + Cam.shy]; }
+
+function drawBackground(t){
+  const spec = World.spec;
+  ctx.fillStyle = spec ? spec.tint : '#060a1c';
+  ctx.fillRect(0, 0, VW, VH);
+
+  if(World.nebula){
+    const neb = World.nebula;
+    const px = -(Cam.x * .12) % neb.width, py = -(Cam.y * .12) % neb.height;
+    ctx.globalAlpha = .9;
+    for(let ix = -1; ix <= Math.ceil(VW / neb.width); ix++)
+      for(let iy = -1; iy <= Math.ceil(VH / neb.height); iy++)
+        ctx.drawImage(neb, px + ix * neb.width, py + iy * neb.height);
+    ctx.globalAlpha = 1;
+  }
+
+  // lensing source: nearest hole on screen
+  let lens = null, bestD = Infinity;
+  for(const h of World.holes){
+    const [sx, sy] = worldToScreen(h.x, h.y);
+    const d = Math.hypot(sx - VW / 2, sy - VH / 2);
+    if(d < bestD){ bestD = d; lens = { sx, sy, r: h.r * 3.4 }; }
+  }
+
+  for(const layer of World.stars){
+    const ox = -(Cam.x * layer.sp) % 1400, oy = -(Cam.y * layer.sp) % 1400;
+    const cols = Math.ceil(VW / 1400) + 1, rows = Math.ceil(VH / 1400) + 1;
+    for(let ix = -1; ix < cols; ix++){
+      for(let iy = -1; iy < rows; iy++){
+        const bx = ox + ix * 1400, by = oy + iy * 1400;
+        for(const s of layer.pts){
+          let sx = bx + s.x, sy = by + s.y, twBoost = 1;
+          if(sx < -8 || sy < -8 || sx > VW + 8 || sy > VH + 8) continue;
+          if(lens){
+            const dx = sx - lens.sx, dy = sy - lens.sy;
+            const d = Math.hypot(dx, dy);
+            if(d < lens.r && d > 0.5){
+              const push = (1 - d / lens.r);
+              const warp = 1 + push * push * 2.6;      // light bends harder close in
+              sx = lens.sx + dx * warp; sy = lens.sy + dy * warp;
+              twBoost = 1 + push * 1.8;                // and piles up into an Einstein ring
+            }
+          }
+          const tw = .62 + .38 * Math.sin(t * 2 + s.tw * 9);
+          ctx.globalAlpha = Math.min(1, layer.a * tw * twBoost);
+          const spr = s.hue > .82 ? StarSprites.blue : (s.hue < .12 ? StarSprites.warm : StarSprites.white);
+          const sz = s.r * 4.2 * (twBoost > 1 ? 1.5 : 1);
+          if(spr) ctx.drawImage(spr, sx - sz / 2, sy - sz / 2, sz, sz);
+          else ctx.fillRect(sx, sy, s.r, s.r);
+          // the big foreground stars get diffraction spikes
+          if(layer.sp > .7 && s.r > 1.6){
+            ctx.globalAlpha = Math.min(1, layer.a * tw * .5 * twBoost);
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = .7;
+            const L = s.r * 3.4;
+            ctx.beginPath();
+            ctx.moveTo(sx - L, sy); ctx.lineTo(sx + L, sy);
+            ctx.moveTo(sx, sy - L); ctx.lineTo(sx, sy + L);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawBlackHole(h, t){
+  const [sx, sy] = worldToScreen(h.x, h.y);
+  const R = h.disk, rs = h.r;
+  if(sx < -R * 2 || sy < -R * 2 || sx > VW + R * 2 || sy > VH + R * 2) return;
+
+  const tilt = h.tilt == null ? (h.tilt = -0.22) : h.tilt;   // disk tipped to the viewer
+  const squash = 0.26;                          // how edge-on the disk sits
+  const ri = rs * 2.3, ro = R;
+
+  ctx.save();
+  ctx.translate(sx, sy);
+
+  /* outer gravitational haze */
+  const haze = ctx.createRadialGradient(0, 0, rs, 0, 0, R * 1.9);
+  haze.addColorStop(0, 'rgba(90,45,150,0.26)');
+  haze.addColorStop(.45, 'rgba(45,20,100,0.12)');
+  haze.addColorStop(1, 'rgba(10,6,30,0)');
+  ctx.fillStyle = haze;
+  ctx.beginPath(); ctx.arc(0, 0, R * 1.9, 0, TAU); ctx.fill();
+
+  /* ---------------------------------------------------------------
+     Light from the far side of the disk is bent up and over the hole,
+     so the disk appears to wrap around the shadow. Drawn in three
+     passes: the lensed far side behind, the shadow, then the near
+     side crossing in front.
+     Doppler beaming makes the side rotating toward us far brighter.
+  --------------------------------------------------------------- */
+  const diskBand = (from, to, bright) => {
+    const steps = 18;
+    for(let i = 0; i < steps; i++){
+      const f = i / (steps - 1);
+      const rr = ri + (ro - ri) * f;
+      const a0 = h.ang * (1.5 + f * .9);
+      const grd = ctx.createLinearGradient(-rr, 0, rr, 0);
+      // left edge approaches the viewer: hot, blue-white. right edge recedes: dim red.
+      grd.addColorStop(0,   `rgba(150,205,255,${.52 * bright})`);
+      grd.addColorStop(.22, `rgba(255,220,175,${.62 * bright})`);
+      grd.addColorStop(.5,  `rgba(255,160,80,${.46 * bright})`);
+      grd.addColorStop(.78, `rgba(190,80,50,${.26 * bright})`);
+      grd.addColorStop(1,   `rgba(90,30,40,${.12 * bright})`);
+      ctx.strokeStyle = grd;
+      // wide, heavily overlapping strokes so the disk reads as continuous gas
+      ctx.lineWidth = Math.max(3, (ro - ri) / steps * 3.4);
+      ctx.globalAlpha = (1 - f * f * .75) * .26;
+      ctx.beginPath(); ctx.arc(0, 0, rr, from + a0 * 0, to, false); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  };
+
+  // streaks of infalling matter, drawn in the plane of the disk
+  const drawMotes = (behind) => {
+    ctx.save();
+    if(!behind){
+      // the void stays a void: mask the shadow out of the near-side pass
+      ctx.beginPath();
+      ctx.rect(-R * 2.2, -R * 2.2, R * 4.4, R * 4.4);
+      ctx.arc(0, 0, rs * 1.005, 0, TAU);
+      ctx.clip('evenodd');
+    }
+    ctx.rotate(tilt);
+    ctx.scale(1, squash);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    for(const m of h.motes){
+      const sinA = Math.sin(m.a);
+      if((sinA < 0) !== behind) continue;          // far half first, near half last
+      const heat = 1 - clamp((m.r - rs) / (R - rs), 0, 1);
+      const wob = Math.sin(m.wob) * 2;
+      const rr = m.r + wob;
+      const a2 = m.a - m.len * (.4 + heat);
+      const col = heat > .72
+        ? `rgba(255,255,248,${.30 + heat * .62})`
+        : (heat > .40 ? `rgba(255,218,150,${.22 + heat * .5})`
+                      : `rgba(255,150,86,${.14 + heat * .38})`);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = (1 + heat * 3.4) / squash * .34;
+      ctx.beginPath();
+      ctx.arc(0, 0, rr, a2, m.a);
+      ctx.stroke();
+    }
+    // orbiting hot spots in the gas
+    for(const s2 of h.hot){
+      if((Math.sin(s2.a) < 0) !== behind) continue;
+      const x = Math.cos(s2.a) * s2.r, y = Math.sin(s2.a) * s2.r;
+      const g2 = ctx.createRadialGradient(x, y, 0, x, y, R * .18 * s2.s);
+      g2.addColorStop(0, 'rgba(255,245,225,.5)');
+      g2.addColorStop(.45, 'rgba(255,180,110,.22)');
+      g2.addColorStop(1, 'rgba(255,140,80,0)');
+      ctx.fillStyle = g2;
+      ctx.beginPath(); ctx.arc(x, y, R * .18 * s2.s, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+    ctx.globalCompositeOperation = 'source-over';
+  };
+
+  // --- far side, lensed over the top of the shadow ---
+  ctx.save();
+  ctx.rotate(tilt);
+  ctx.scale(1, squash);
+  ctx.globalCompositeOperation = 'lighter';
+  diskBand(Math.PI, TAU, 1.0);
+  ctx.restore();
+  drawMotes(true);
+
+  // the far side also wraps vertically: a bright arc riding above the shadow
+  ctx.save();
+  ctx.rotate(tilt);
+  ctx.globalCompositeOperation = 'lighter';
+  for(let i = 0; i < 5; i++){
+    const rr = rs * (1.55 + i * .085);
+    const grd = ctx.createLinearGradient(-rr, 0, rr, 0);
+    grd.addColorStop(0, `rgba(205,242,255,${.26 - i * .04})`);
+    grd.addColorStop(.3, `rgba(255,230,195,${.3 - i * .05})`);
+    grd.addColorStop(.7, `rgba(255,150,80,${.15 - i * .025})`);
+    grd.addColorStop(1, 'rgba(140,50,40,0.02)');
+    ctx.strokeStyle = grd;
+    ctx.lineWidth = 7 - i * .8;
+    ctx.beginPath(); ctx.arc(0, 0, rr, Math.PI + .3, TAU - .3); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, rr, .3, Math.PI - .3); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.globalCompositeOperation = 'source-over';
+
+  /* --- the shadow itself --- */
+  ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.arc(0, 0, rs, 0, TAU); ctx.fill();
+
+  /* --- photon ring: thin, sharp, hugging the shadow --- */
+  ctx.globalCompositeOperation = 'lighter';
+  const pr = ctx.createRadialGradient(0, 0, rs * .995, 0, 0, rs * 1.16);
+  pr.addColorStop(0, 'rgba(255,240,215,0)');
+  pr.addColorStop(.22, 'rgba(255,244,222,0.55)');
+  pr.addColorStop(.5, 'rgba(255,186,120,0.20)');
+  pr.addColorStop(1, 'rgba(255,150,80,0)');
+  ctx.fillStyle = pr;
+  ctx.beginPath(); ctx.arc(0, 0, rs * 1.22, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,250,235,.62)';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.arc(0, 0, rs * 1.03 + Math.sin(t * 2.2) * .4, 0, TAU); ctx.stroke();
+
+  /* --- the lip: ragged tongues of gas churning at the horizon --- */
+  ctx.globalCompositeOperation = 'lighter';
+  const lick = 10;
+  for(let i = 0; i < lick; i++){
+    const a = (i / lick) * TAU + t * 1.1 + h.ang * .6;
+    const flare = .5 + .5 * Math.sin(t * 5.5 + i * 2.1);
+    const inner2 = rs * 1.02, outer2 = rs * (1.10 + flare * .22);
+    ctx.strokeStyle = `rgba(255,${206 + flare * 40},${150 + flare * 60},${(.05 + flare * .16) * (.5 + h.flash)})`;
+    ctx.lineWidth = 1.1 + flare * 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, (inner2 + outer2) / 2, a, a + .30 + flare * .22);
+    ctx.stroke();
+  }
+  // a swallow sends a pulse of light round the lip
+  if(h.flash > .01){
+    ctx.strokeStyle = `rgba(255,248,230,${h.flash * .5})`;
+    ctx.lineWidth = 1 + h.flash * 3;
+    ctx.beginPath(); ctx.arc(0, 0, rs * (1.07 + h.flash * .12), 0, TAU); ctx.stroke();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+
+  /* --- near side of the disk, passing in front of the shadow --- */
+  ctx.save();
+  ctx.rotate(tilt);
+  ctx.scale(1, squash);
+  diskBand(0, Math.PI, .95);
+  ctx.restore();
+  drawMotes(false);
+  ctx.globalCompositeOperation = 'source-over';
+
+  ctx.restore();
+}
+
+function drawAsteroid(a){
+  const [sx, sy] = worldToScreen(a.x, a.y);
+  if(sx < -a.r * 2 || sy < -a.r * 2 || sx > VW + a.r * 2 || sy > VH + a.r * 2) return;
+  if(a.sprite === undefined){
+    const set = a.explosive ? RockSprites.boom : RockSprites.grey;
+    a.sprite = set.length ? set[Math.floor(Math.random() * set.length)] : null;
+  }
+  // tidal stretching: rock caught in a well is drawn out along the pull
+  let stretch = 0, pullAng = 0;
+  for(const h of World.holes){
+    const dx = h.x - a.x, dy = h.y - a.y;
+    const d = Math.hypot(dx, dy);
+    const reach = h.r + h.disk * 1.25;
+    if(d < reach){
+      const k = 1 - d / reach;
+      if(k > stretch){ stretch = k; pullAng = Math.atan2(dy, dx); }
+    }
+  }
+  stretch = Math.min(.85, stretch * stretch * 1.5);
+
+  if(stretch > .06){
+    // a smear of matter trailing toward the horizon
+    const [hx, hy] = [Math.cos(pullAng), Math.sin(pullAng)];
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const tail = a.r * (1.6 + stretch * 7);
+    const g = ctx.createLinearGradient(sx, sy, sx + hx * tail, sy + hy * tail);
+    g.addColorStop(0, `rgba(255,190,130,${.22 * stretch})`);
+    g.addColorStop(1, 'rgba(255,140,80,0)');
+    ctx.strokeStyle = g;
+    ctx.lineWidth = a.r * (1.1 - stretch * .5);
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + hx * tail, sy + hy * tail); ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.translate(sx, sy);
+  if(stretch > .06){
+    ctx.rotate(pullAng);
+    ctx.scale(1 + stretch * 1.5, 1 - stretch * .45);
+    ctx.rotate(-pullAng);
+  }
+  ctx.rotate(a.ang);
+  if(a.sprite){
+    ctx.drawImage(a.sprite, -a.r * 1.08, -a.r * 1.08, a.r * 2.16, a.r * 2.16);
+    if(a.explosive){
+      // unstable core, pulsing
+      ctx.globalCompositeOperation = 'lighter';
+      const pulse = .35 + .35 * Math.sin(performance.now() / 160);
+      const g = ctx.createRadialGradient(0, 0, 1, 0, 0, a.r * .9);
+      g.addColorStop(0, `rgba(255,90,110,${pulse})`);
+      g.addColorStop(1, 'rgba(255,60,90,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, a.r * .9, 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }else{
+    ctx.fillStyle = a.explosive ? '#4e2430' : '#495b74';
+    ctx.beginPath(); ctx.arc(0, 0, a.r, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawMine(m, t){
+  const [sx, sy] = worldToScreen(m.x, m.y);
+  if(sx < -60 || sy < -60 || sx > VW + 60 || sy > VH + 60) return;
+  const pulse = .5 + .5 * Math.sin(m.blink);
+  ctx.save(); ctx.translate(sx, sy);
+  ctx.strokeStyle = `rgba(255,77,109,${.14 + pulse * .22 + m.armT * .5})`;
+  ctx.lineWidth = 1.4; ctx.setLineDash([5, 7]); ctx.lineDashOffset = -t * 22;
+  ctx.beginPath(); ctx.arc(0, 0, m.trig, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  ctx.rotate(t * .8);
+  ctx.fillStyle = '#2b2f3e';
+  ctx.beginPath(); ctx.arc(0, 0, m.r, 0, TAU); ctx.fill();
+  for(let i = 0; i < 6; i++){
+    const a = i / 6 * TAU;
+    ctx.strokeStyle = '#4a5165'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(Math.cos(a) * m.r * .7, Math.sin(a) * m.r * .7);
+    ctx.lineTo(Math.cos(a) * (m.r + 7), Math.sin(a) * (m.r + 7)); ctx.stroke();
+  }
+  ctx.fillStyle = `rgba(255,77,109,${.45 + pulse * .55})`;
+  ctx.beginPath(); ctx.arc(0, 0, m.r * .42, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+
+function drawBarrier(b, t){
+  const hl = b.len / 2;
+  const [sx, sy] = worldToScreen(b.x, b.y);
+  if(sx < -b.len || sy < -b.len || sx > VW + b.len || sy > VH + b.len) return;
+  ctx.save(); ctx.translate(sx, sy); ctx.rotate(b.ang);
+  ctx.globalCompositeOperation = 'lighter';
+  const flick = .72 + .28 * Math.sin(t * 9 + b.phase);
+  for(const [w, a] of [[b.th * 3.4, .16], [b.th * 1.8, .3], [b.th * .8, .85]]){
+    ctx.strokeStyle = `rgba(54,242,255,${a * flick})`;
+    ctx.lineWidth = w; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-hl, 0); ctx.lineTo(hl, 0); ctx.stroke();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  for(const s of [-1, 1]){
+    ctx.fillStyle = '#17233f'; ctx.strokeStyle = 'rgba(54,242,255,.75)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(s * hl, 0, 8, 0, TAU); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawZone(z, t){
+  const [sx, sy] = worldToScreen(z.x, z.y);
+  if(sx < -z.r * 1.4 || sy < -z.r * 1.4 || sx > VW + z.r * 1.4 || sy > VH + z.r * 1.4) return;
+  ctx.save(); ctx.translate(sx, sy);
+  const g = ctx.createRadialGradient(0, 0, z.r * .1, 0, 0, z.r);
+  g.addColorStop(0, 'rgba(255,60,110,0.22)');
+  g.addColorStop(.6, 'rgba(160,40,140,0.12)');
+  g.addColorStop(1, 'rgba(120,20,120,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, z.r, 0, TAU); ctx.fill();
+  ctx.rotate(z.ang);
+  ctx.strokeStyle = 'rgba(255,90,140,.3)'; ctx.lineWidth = 1.3;
+  for(let i = 1; i <= 3; i++){
+    ctx.setLineDash([12, 16]); ctx.lineDashOffset = t * (i % 2 ? 26 : -26);
+    ctx.beginPath(); ctx.arc(0, 0, z.r * (i / 3.2), 0, TAU); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+function drawCrystal(c, t){
+  if(c.got) return;
+  const [sx, sy] = worldToScreen(c.x, c.y);
+  if(sx < -40 || sy < -40 || sx > VW + 40 || sy > VH + 40) return;
+  const bob = Math.sin(c.phase) * 3.5, pulse = .72 + .28 * Math.sin(c.phase * 1.6);
+  ctx.save(); ctx.translate(sx, sy + bob); ctx.rotate(c.phase * .45);
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(0, 0, 1, 0, 0, 26);
+  g.addColorStop(0, `rgba(54,242,255,${.45 * pulse})`); g.addColorStop(1, 'rgba(54,242,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 26, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(8, 0); ctx.lineTo(0, 12); ctx.lineTo(-8, 0); ctx.closePath();
+  const gg = ctx.createLinearGradient(-8, -12, 8, 12);
+  gg.addColorStop(0, '#eafdff'); gg.addColorStop(.5, '#36f2ff'); gg.addColorStop(1, '#1b7fa8');
+  ctx.fillStyle = gg; ctx.fill();
+  ctx.strokeStyle = 'rgba(234,253,255,.9)'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.restore();
+}
+
+const PICK_STYLE = {
+  fuel:   { col:'#ffd166', ring:'rgba(255,209,102,' },
+  shield: { col:'#36f2ff', ring:'rgba(54,242,255,' },
+  grav:   { col:'#a05cff', ring:'rgba(160,92,255,' }
+};
+function drawPickup(p, t){
+  if(p.got) return;
+  const [sx, sy] = worldToScreen(p.x, p.y);
+  if(sx < -40 || sy < -40 || sx > VW + 40 || sy > VH + 40) return;
+  const st = PICK_STYLE[p.type];
+  const bob = Math.sin(p.phase) * 4, pulse = .7 + .3 * Math.sin(p.phase * 1.7);
+  ctx.save(); ctx.translate(sx, sy + bob);
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(0, 0, 1, 0, 0, 28);
+  g.addColorStop(0, st.ring + (.4 * pulse) + ')'); g.addColorStop(1, st.ring + '0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 28, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.rotate(Math.sin(p.phase * .5) * .25);
+  ctx.fillStyle = 'rgba(10,16,36,.9)';
+  ctx.strokeStyle = st.col; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for(let i = 0; i < 6; i++){ const a = i / 6 * TAU - Math.PI / 2; const x = Math.cos(a) * 13, y = Math.sin(a) * 13; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = st.col; ctx.fillStyle = st.col; ctx.lineWidth = 1.8;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if(p.type === 'fuel'){                       // fuel cell
+    ctx.beginPath(); ctx.rect(-3.5, -5.5, 7, 11); ctx.stroke();
+    ctx.fillRect(-2.2, 0.4, 4.4, 3.8);
+    ctx.beginPath(); ctx.moveTo(3.5, -3.5); ctx.lineTo(6, -3.5); ctx.lineTo(6, 3); ctx.stroke();
+  }else if(p.type === 'shield'){               // shield crest
+    ctx.beginPath();
+    ctx.moveTo(0, -6.5); ctx.lineTo(5.2, -3.6); ctx.lineTo(5.2, 1.4);
+    ctx.quadraticCurveTo(5.2, 5.4, 0, 7.2);
+    ctx.quadraticCurveTo(-5.2, 5.4, -5.2, 1.4);
+    ctx.lineTo(-5.2, -3.6); ctx.closePath(); ctx.stroke();
+  }else{                                       // gravity coil
+    ctx.beginPath(); ctx.arc(0, 0, 5.4, .5, 5.4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4.2, -4.6); ctx.lineTo(5.4, -.8); ctx.lineTo(1.6, -1.6); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, 1.7, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawPortal(po, t){
+  const [sx, sy] = worldToScreen(po.x, po.y);
+  if(sx < -160 || sy < -160 || sx > VW + 160 || sy > VH + 160) return;
+  const open = po.open;
+  const c1 = open ? 'rgba(77,255,166,' : 'rgba(255,77,109,';
+  const c2 = open ? 'rgba(54,242,255,' : 'rgba(160,60,110,';
+  ctx.save(); ctx.translate(sx, sy);
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(0, 0, 3, 0, 0, po.r * 2.4);
+  g.addColorStop(0, c1 + '0.55)'); g.addColorStop(.4, c2 + '0.22)'); g.addColorStop(1, c1 + '0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, po.r * 2.4, 0, TAU); ctx.fill();
+  for(let i = 0; i < 3; i++){
+    const rr = po.r * (.55 + i * .26);
+    ctx.save(); ctx.rotate(po.ang * (i % 2 ? -1.4 : 1) + i);
+    ctx.strokeStyle = c1 + (.75 - i * .18) + ')';
+    ctx.lineWidth = 3 - i * .6; ctx.setLineDash([rr * .9, rr * .7]);
+    ctx.beginPath(); ctx.arc(0, 0, rr, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.setLineDash([]);
+  const core = ctx.createRadialGradient(0, 0, 1, 0, 0, po.r * .5);
+  core.addColorStop(0, open ? 'rgba(235,255,245,.95)' : 'rgba(255,200,210,.5)');
+  core.addColorStop(1, c1 + '0)');
+  ctx.fillStyle = core; ctx.beginPath(); ctx.arc(0, 0, po.r * .5, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  if(!open){
+    ctx.fillStyle = 'rgba(255,190,200,.9)';
+    ctx.font = '600 11px ' + getComputedStyle(document.body).fontFamily;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('LOCKED', 0, po.r + 16);
+  }
+  ctx.restore();
+}
+
+/* The craft, nose pointing along +x, drawn around the origin.
+   Used both in flight and for the hangar previews. */
+function drawCraft(g, skin){
+  // --- swept wings (tips rake backwards) --------------------------------
+  for(const sy of [-1, 1]){
+    g.beginPath();
+    g.moveTo(7, sy * 3.0);        // root leading edge
+    g.lineTo(-7.5, sy * 16.5);    // swept tip, well behind the root
+    g.lineTo(-13.5, sy * 15.5);   // tip trailing
+    g.lineTo(-11, sy * 4.0);      // root trailing
+    g.closePath();
+    const lg = g.createLinearGradient(7, sy * 3, -13, sy * 16);
+    lg.addColorStop(0, '#46587c'); lg.addColorStop(.55, '#293750'); lg.addColorStop(1, '#19223a');
+    g.fillStyle = lg; g.fill();
+    g.strokeStyle = 'rgba(150,185,220,.38)'; g.lineWidth = .9; g.stroke();
+    // leading edge lit in the hull colour
+    g.strokeStyle = skin.glow; g.globalAlpha = .9; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(7, sy * 3.0); g.lineTo(-7.5, sy * 16.5); g.stroke();
+    g.globalAlpha = 1;
+    // wingtip fin
+    g.beginPath();
+    g.moveTo(-7.5, sy * 16.5); g.lineTo(-10, sy * 20.5); g.lineTo(-13, sy * 15.8);
+    g.closePath();
+    g.fillStyle = '#2d3c58'; g.fill();
+    g.strokeStyle = skin.glow; g.globalAlpha = .55; g.lineWidth = .8; g.stroke(); g.globalAlpha = 1;
+  }
+
+  // --- engine nacelles, tucked against the fuselage ---------------------
+  for(const sy of [-1, 1]){
+    g.beginPath();
+    g.moveTo(-1, sy * 4.6); g.lineTo(-15.5, sy * 7.2);
+    g.lineTo(-15.5, sy * 4.4); g.lineTo(-1, sy * 2.9);
+    g.closePath();
+    const ng = g.createLinearGradient(0, sy * 3, -15, sy * 7);
+    ng.addColorStop(0, '#3c4d6e'); ng.addColorStop(1, '#141c30');
+    g.fillStyle = ng; g.fill();
+    g.strokeStyle = 'rgba(150,185,220,.35)'; g.lineWidth = .8; g.stroke();
+    // nozzle
+    g.fillStyle = '#0a1120';
+    g.beginPath(); g.ellipse(-15.4, sy * 5.9, 1.4, 1.8, 0, 0, TAU); g.fill();
+    g.fillStyle = skin.glow; g.globalAlpha = .8;
+    g.beginPath(); g.ellipse(-15.4, sy * 5.9, .7, 1.0, 0, 0, TAU); g.fill();
+    g.globalAlpha = 1;
+  }
+
+  // --- fuselage ---------------------------------------------------------
+  g.beginPath();
+  g.moveTo(22, 0);
+  g.lineTo(11, -3.2);
+  g.lineTo(-11, -4.0);
+  g.quadraticCurveTo(-14.5, -3.4, -15, -2.2);
+  g.lineTo(-15, 2.2);
+  g.quadraticCurveTo(-14.5, 3.4, -11, 4.0);
+  g.lineTo(11, 3.2);
+  g.closePath();
+  const hg = g.createLinearGradient(0, -4.2, 0, 4.2);
+  hg.addColorStop(0, '#f2fbff');
+  hg.addColorStop(.3, skin.hull);
+  hg.addColorStop(.72, '#2b3a58');
+  hg.addColorStop(1, '#141c30');
+  g.fillStyle = hg; g.fill();
+  g.strokeStyle = skin.glow; g.lineWidth = 1.1; g.stroke();
+
+  // panel lines + intake
+  g.strokeStyle = 'rgba(10,18,34,.45)'; g.lineWidth = .7;
+  g.beginPath();
+  g.moveTo(-2, -3.8); g.lineTo(-2, 3.8);
+  g.moveTo(-8, -3.9); g.lineTo(-8, 3.9);
+  g.stroke();
+  g.fillStyle = 'rgba(10,18,34,.5)';
+  g.beginPath(); g.ellipse(-5, 0, 2.2, 1.1, 0, 0, TAU); g.fill();
+
+  // --- canopy -----------------------------------------------------------
+  g.beginPath();
+  g.moveTo(13.5, 0);
+  g.quadraticCurveTo(10, -2.6, 4.5, -2.2);
+  g.lineTo(3, 0);
+  g.lineTo(4.5, 2.2);
+  g.quadraticCurveTo(10, 2.6, 13.5, 0);
+  g.closePath();
+  const cg = g.createLinearGradient(3, -2.6, 13, 2.6);
+  cg.addColorStop(0, 'rgba(8,18,38,.96)');
+  cg.addColorStop(.5, 'rgba(55,125,185,.92)');
+  cg.addColorStop(1, 'rgba(205,248,255,.95)');
+  g.fillStyle = cg; g.fill();
+  g.strokeStyle = 'rgba(190,230,255,.6)'; g.lineWidth = .8; g.stroke();
+
+  // --- nose tip ---------------------------------------------------------
+  g.fillStyle = '#ffffff';
+  g.beginPath(); g.moveTo(22, 0); g.lineTo(17, -1.3); g.lineTo(17, 1.3); g.closePath(); g.fill();
+}
+
+function drawShip(t){
+  if(!Ship.alive) return;
+  const [sx, sy] = worldToScreen(Ship.x, Ship.y);
+  const skin = getSkin(save.skin);
+  ctx.save(); ctx.translate(sx, sy); ctx.rotate(Ship.ang);
+  // banking foreshortens the wings, so a hard turn reads as a roll
+  const roll = 1 - Math.abs(Ship.bank) * .55;
+  ctx.transform(1, 0, Ship.bank * .22, roll, 0, 0);
+  if(Ship.invuln > 0 && Math.floor(t * 18) % 2 === 0) ctx.globalAlpha = .45;
+
+  // twin engine flares, one per nacelle
+  if(Ship.thrust > .05){
+    ctx.globalCompositeOperation = 'lighter';
+    for(const sy of [-1, 1]){
+      const len = 14 + Ship.thrust * (Ship.boosting ? 42 : 19) * (.8 + Math.random() * .4);
+      const y = sy * 6.6;
+      const fg = ctx.createLinearGradient(-17, y, -17 - len, y);
+      fg.addColorStop(0, '#ffffff');
+      fg.addColorStop(.18, skin.trail);
+      fg.addColorStop(.55, 'rgba(160,92,255,.5)');
+      fg.addColorStop(1, 'rgba(160,92,255,0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.moveTo(-17, y - 2.6); ctx.lineTo(-17 - len, y); ctx.lineTo(-17, y + 2.6);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  // glow
+  ctx.globalCompositeOperation = 'lighter';
+  const gg = ctx.createRadialGradient(0, 0, 1, 0, 0, 24);
+  gg.addColorStop(0, skin.glow + '66'); gg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, 24, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  drawCraft(ctx, skin);
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  // shield bubble
+  if(Ship.shieldT > 0){
+    const fade = Ship.shieldT < 3 ? (.4 + .6 * Math.abs(Math.sin(t * 9))) : 1;
+    ctx.save(); ctx.translate(sx, sy);
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(0, 0, 14, 0, 0, 27);
+    g.addColorStop(0, 'rgba(54,242,255,0)'); g.addColorStop(.75, `rgba(54,242,255,${.2 * fade})`); g.addColorStop(1, 'rgba(54,242,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 27, 0, TAU); ctx.fill();
+    ctx.strokeStyle = `rgba(160,245,255,${.6 * fade})`; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, 0, 24 + Math.sin(t * 4) * 1.2, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+  // gravity-resist halo
+  if(Ship.gravT > 0){
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(-t * 2.2);
+    ctx.strokeStyle = `rgba(160,92,255,${Ship.gravT < 3 ? .35 + .4 * Math.abs(Math.sin(t * 9)) : .7})`;
+    ctx.lineWidth = 2; ctx.setLineDash([6, 9]);
+    ctx.beginPath(); ctx.arc(0, 0, 31, 0, TAU); ctx.stroke();
+    ctx.setLineDash([]); ctx.restore();
+  }
+}
+
+function drawParticles(){
+  ctx.globalCompositeOperation = 'lighter';
+  for(const p of Particles.pool){
+    if(!p.a) continue;
+    const [sx, sy] = worldToScreen(p.x, p.y);
+    if(sx < -20 || sy < -20 || sx > VW + 20 || sy > VH + 20) continue;
+    // nothing shines from inside an event horizon
+    let swallowed = false;
+    for(const h of World.holes){
+      if(dist2(p.x, p.y, h.x, h.y) < h.r * h.r){ swallowed = true; break; }
+    }
+    if(swallowed){ p.a = 0; continue; }
+    const k = p.life / p.max;
+    ctx.globalAlpha = clamp(k, 0, 1);
+    if(p.kind === 1){
+      const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, p.r * 3.2);
+      g.addColorStop(0, p.col); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, p.r * 3.2, 0, TAU); ctx.fill();
+    }else{
+      ctx.fillStyle = p.col;
+      ctx.fillRect(sx - p.r / 2, sy - p.r / 2, p.r, p.r);
+    }
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
+
+/* off-screen portal pointer + minimap */
+function drawGuides(){
+  const po = World.portal; if(!po) return;
+  const [px, py] = worldToScreen(po.x, po.y);
+  const pad = 54;
+  if(px < pad || py < pad || px > VW - pad || py > VH - pad){
+    const cx = VW / 2, cy = VH / 2;
+    const dx = px - cx, dy = py - cy;
+    const ang = Math.atan2(dy, dx);
+    const hx = VW / 2 - pad, hy = VH / 2 - pad;
+    const scale = Math.min(hx / (Math.abs(dx) || 1e-6), hy / (Math.abs(dy) || 1e-6));
+    const ax = cx + dx * scale, ay = cy + dy * scale;
+    ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang);
+    ctx.fillStyle = po.open ? 'rgba(77,255,166,.9)' : 'rgba(255,130,150,.85)';
+    ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(-8, -7); ctx.lineTo(-8, 7); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // minimap
+  const spec = World.spec;
+  const mw = Math.min(168, VW * .36), mh = Math.max(56, mw * spec.h / spec.w);
+  // lift the minimap clear of the thumbstick when touch controls are on screen
+  const touchOn = $('touch').classList.contains('show');
+  const mx = VW / 2 - mw / 2, my = VH - mh - (touchOn && VW < 620 ? 168 : 14);
+  ctx.save();
+  ctx.globalAlpha = .72;
+  ctx.fillStyle = 'rgba(6,10,26,.72)'; ctx.strokeStyle = 'rgba(54,242,255,.3)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 7); ctx.fill(); ctx.stroke();
+  const tx = v => mx + v / spec.w * mw, ty = v => my + v / spec.h * mh;
+  for(const h of World.holes){
+    ctx.fillStyle = 'rgba(160,92,255,.8)';
+    ctx.beginPath(); ctx.arc(tx(h.x), ty(h.y), Math.max(2.5, h.r / spec.w * mw * 2.6), 0, TAU); ctx.fill();
+  }
+  if(World.collapseOn && World.collapseX > 0){
+    const wx = tx(clamp(World.collapseX, 0, spec.w));
+    ctx.fillStyle = 'rgba(0,0,0,.72)'; ctx.fillRect(mx, my, Math.max(0, wx - mx), mh);
+    ctx.strokeStyle = '#ffb36b'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(wx, my); ctx.lineTo(wx, my + mh); ctx.stroke();
+  }
+  // crystals still out there
+  ctx.fillStyle = 'rgba(54,242,255,.75)';
+  for(const c of World.crystals){
+    if(c.got) continue;
+    ctx.fillRect(tx(c.x) - 1, ty(c.y) - 1, 2, 2);
+  }
+  // supplies, so you can plan a detour instead of hunting blind
+  const pulse = .6 + .4 * Math.sin(performance.now() / 260);
+  for(const pk of World.pickups){
+    if(pk.got) continue;
+    const st = PICK_STYLE[pk.type];
+    const px = tx(pk.x), py = ty(pk.y);
+    ctx.globalAlpha = pulse;
+    ctx.fillStyle = st.ring + '.35)';
+    ctx.beginPath(); ctx.arc(px, py, 5, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = st.col;
+    if(pk.type === 'fuel'){ ctx.fillRect(px - 2, py - 2.6, 4, 5.2); }
+    else if(pk.type === 'shield'){
+      ctx.beginPath(); ctx.moveTo(px, py - 3); ctx.lineTo(px + 2.6, py - 1);
+      ctx.lineTo(px + 2.6, py + 1.4); ctx.lineTo(px, py + 3.4);
+      ctx.lineTo(px - 2.6, py + 1.4); ctx.lineTo(px - 2.6, py - 1);
+      ctx.closePath(); ctx.fill();
+    }else{
+      ctx.beginPath(); ctx.arc(px, py, 2.6, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(6,10,26,.9)';
+      ctx.beginPath(); ctx.arc(px, py, 1.1, 0, TAU); ctx.fill();
+    }
+  }
+  ctx.fillStyle = po.open ? '#4dffa6' : '#ff4d6d';
+  ctx.beginPath(); ctx.arc(tx(po.x), ty(po.y), 3.6, 0, TAU); ctx.fill();
+  // your ship, with a heading tick
+  ctx.fillStyle = '#eafcff';
+  ctx.beginPath(); ctx.arc(tx(Ship.x), ty(Ship.y), 2.8, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#eafcff'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(tx(Ship.x), ty(Ship.y));
+  ctx.lineTo(tx(Ship.x) + Math.cos(Ship.ang) * 7, ty(Ship.y) + Math.sin(Ship.ang) * 7);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCollapse(t){
+  if(!World.collapseOn) return;
+  const sx = World.collapseX - Cam.x + Cam.shx;
+  if(sx < -520 || sx > VW + 60) return;
+  ctx.save();
+  // the void behind it
+  ctx.fillStyle = '#000';
+  ctx.fillRect(-10, 0, Math.max(0, sx), VH);
+  // churning light at the lip
+  const g = ctx.createLinearGradient(sx - 300, 0, sx + 90, 0);
+  g.addColorStop(0, 'rgba(0,0,0,1)');
+  g.addColorStop(.55, 'rgba(70,20,130,.85)');
+  g.addColorStop(.82, 'rgba(255,150,80,.75)');
+  g.addColorStop(.94, 'rgba(255,230,190,.5)');
+  g.addColorStop(1, 'rgba(54,242,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(sx - 300, 0, 390, VH);
+  // torn edge
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = 'rgba(255,214,170,.9)'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for(let y = -10; y <= VH + 10; y += 14){
+    const w = Math.sin(y * .05 + t * 3.4) * 9 + Math.sin(y * .013 - t * 1.7) * 16;
+    y === -10 ? ctx.moveTo(sx + w, y) : ctx.lineTo(sx + w, y);
+  }
+  ctx.stroke();
+  // matter streaming in
+  for(let i = 0; i < 14; i++){
+    const y = ((i * 97 + (t * 130) % VH) % (VH + 40)) - 20;
+    const len = 40 + ((i * 53) % 90);
+    ctx.strokeStyle = `rgba(255,${160 + (i % 5) * 18},120,${.18 + (i % 4) * .08})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(sx + len, y); ctx.lineTo(sx + 4, y + 7); ctx.stroke();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.restore();
+}
+
+/* streaks that appear once the ship is really moving */
+function drawSpeedLines(){
+  if(!Ship.alive || Game.decorative) return;
+  const sp = Math.hypot(Ship.vx, Ship.vy);
+  if(sp < 430) return;
+  const k = clamp((sp - 430) / 340, 0, 1);
+  const ang = Math.atan2(Ship.vy, Ship.vx);
+  const cx = VW / 2, cy = VH / 2;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = `rgba(190,232,255,${.22 * k})`;
+  ctx.lineWidth = 1.4;
+  const n = 14;
+  for(let i = 0; i < n; i++){
+    const a = (i / n) * TAU + ang;
+    const rad = Math.min(VW, VH) * (.34 + ((i * 37) % 100) / 100 * .5);
+    const x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad * .8;
+    const len = 26 + k * 70;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - Math.cos(ang) * len, y - Math.sin(ang) * len);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function render(t){
+  drawBackground(t);
+  for(const z of World.zones) drawZone(z, t);
+  for(const h of World.holes) drawBlackHole(h, t);
+  for(const c of World.crystals) drawCrystal(c, t);
+  for(const p of World.pickups) drawPickup(p, t);
+  drawPortal(World.portal, t);
+  for(const b of World.barriers) drawBarrier(b, t);
+  for(const a of World.asteroids) drawAsteroid(a);
+  for(const m of World.mines) drawMine(m, t);
+  drawCollapse(t);
+  drawSpeedLines();
+  drawParticles();
+  drawShip(t);
+  if(!Game.decorative) drawGuides();
+}
+
+/* -------------------------------------------------------- 8. game + flow */
+const MENU_SPEC = {
+  id:0, name:'Menu', w:2200, h:1500, start:[1100,750], portal:[2000,750], tint:'#0a0d28',
+  crystals:0, required:0, asteroids:9, rocks:0, mines:0, barriers:0, zones:0,
+  holes:[{x:1100,y:750,mass:260000,r:92,disk:360}], fuelPacks:0, shields:0, gravPacks:0, drift:16, par:1
+};
+
+const Game = {
+  state: 'menu',          // menu | playing | paused | dead | won | victory
+  levelIdx: 0,
+  crystals: 0, score: 0, runScore: 0, time: 0,
+  danger: 0, zoneBurn: 0, portalNagT: 0,
+  closeCalls: 0, skimT: 0, collapseWarned: false, collapseGap: 9999, requiredNow: 0, tookDamage: false,
+  chain: 0, chainT: 0, bestChain: 0, hitStop: 0, pulseT: 0,
+  gravLock: false, gravWarnT: 0, zoneIn: false, zoneWarnT: 0,
+  deathAt: 0, deathCause: '', gravPull: 0, inZone: false,
+  menuPan: 0, decorative: true,
+
+  startLevel(idx){
+    this.levelIdx = clamp(idx, 0, LEVELS.length - 1);
+    const spec = LEVELS[this.levelIdx];
+    World.build(spec);
+    Ship.reset(spec);
+    Particles.clear();
+    this.crystals = 0; this.score = 0; this.time = 0;
+    this.danger = 0; this.zoneBurn = 0; this.portalNagT = 0;
+    this.closeCalls = 0; this.skimT = 0; this.collapseWarned = false;
+    this.collapseGap = 9999; this.requiredNow = spec.required || 0; this.tookDamage = false;
+    this.chain = 0; this.chainT = 0; this.bestChain = 0; this.hitStop = 0; this.pulseT = 0;
+    this.gravLock = false; this.gravWarnT = 0; this.zoneIn = false; this.zoneWarnT = 0;
+    save.attempts[spec.id] = (save.attempts[spec.id] || 0) + 1; persist();
+    this.decorative = false;
+    Cam.follow(Ship.x, Ship.y, spec.w, spec.h, 0, true);
+    Cam.shake = 0;
+    UI.showScreen(null);
+    UI.hud(true);
+    UI.touch(isTouchDevice());
+    $('dangerVig').style.opacity = '';
+    this.state = 'playing';
+    Audio2.resume();
+    UI.toast(`Sector ${spec.id} — ${spec.name}`);
+    setTimeout(() => { if(this.state === 'playing') UI.toast(spec.hint); }, 2100);
+  },
+
+  restartLevel(){ this.startLevel(this.levelIdx); },
+
+  pause(){
+    if(this.state !== 'playing') return;
+    this.state = 'paused';
+    Audio2.silence(); Voice.hush();
+    const spec = LEVELS[this.levelIdx];
+    $('pauseInfo').textContent = `Sector ${spec.id} · ${spec.name} — ${this.crystals}/${World.crystalTotal} crystals · ${this.time.toFixed(1)}s elapsed`;
+    UI.showScreen('scrPause');
+  },
+  resume(){
+    if(this.state !== 'paused') return;
+    this.state = 'playing';
+    UI.showScreen(null);
+    Audio2.resume();
+  },
+  togglePause(){
+    if(this.state === 'playing') this.pause();
+    else if(this.state === 'paused') this.resume();
+  },
+
+  die(cause, hole){
+    if(this.state !== 'playing' || !Ship.alive) return;
+    Ship.alive = false;
+    this.state = 'dead';
+    this.deathAt = performance.now();
+    this.deathCause = cause;
+    Audio2.silence(); Voice.hush();
+    Audio2.sfx.lose();
+    Cam.kick(22);
+    const skin = getSkin(save.skin);
+    Particles.burst(Ship.x, Ship.y, 60, 420, 1.1, 4, skin.glow, 1);
+    Particles.burst(Ship.x, Ship.y, 40, 240, 1.5, 3, '#ff6b88', 0);
+    if(hole) Particles.burst(hole.x, hole.y, 30, 160, 1.2, 3, '#ffb36b', 1);
+    setTimeout(() => {
+      if(this.state !== 'dead') return;
+      UI.hud(false); UI.touch(false);
+      $('overTitle').textContent = cause === 'Crossed the event horizon' ? 'Consumed'
+        : (cause === 'Stranded with empty tanks' ? 'Stranded' : 'Ship Lost');
+      const spec2 = LEVELS[this.levelIdx];
+      const toPortal = Math.round(Math.hypot(Ship.x - World.portal.x, Ship.y - World.portal.y));
+      const tries = save.attempts[spec2.id] || 1;
+      $('overMsg').textContent = cause + '. ' + pick(DEATH_TAUNT[cause] || DEATH_TAUNT.default);
+      $('overTab').innerHTML =
+        `<span>Sector</span><b>${spec2.id} · ${spec2.name}</b>` +
+        `<span>Crystals</span><b>${this.crystals}/${World.crystalTotal}</b>` +
+        `<span>Died this far from the portal</span><b>${fmt(toPortal)} units</b>` +
+        `<span>Survived</span><b>${this.time.toFixed(1)}s</b>` +
+        `<span>Attempt on this sector</span><b>#${tries}</b>` +
+        `<span class="tot">Score</span><b class="tot">${fmt(this.score)}</b>`;
+      $('overNag').textContent = tries >= 5
+        ? `${tries} attempts. The sector is not getting harder — you are getting stubborn.`
+        : (save.bestTime[spec2.id] != null ? `You have cleared this in ${save.bestTime[spec2.id].toFixed(1)}s before. Do it again.` : '');
+      UI.showScreen('scrOver', true);
+    }, 1250);
+  },
+
+  complete(){
+    if(this.state !== 'playing') return;
+    this.state = 'won';
+    const spec = LEVELS[this.levelIdx];
+    Audio2.silence(); Voice.hush(); Audio2.sfx.win();
+    setTimeout(() => Voice.say('We made it, Captain.', 'won', 5), 700);
+    Particles.burst(World.portal.x, World.portal.y, 60, 380, 1.2, 4, '#4dffa6', 1);
+    Cam.kick(10);
+
+    const timeBonus = Math.max(0, Math.round((spec.par - this.time) * 20));
+    const hullBonus = Math.round(Ship.hp * 4);
+    const clearBonus = 500 + spec.id * 100;
+    const crystalPts = this.crystals * 100;
+    const nervePts = this.closeCalls * 25;
+    const flawless = !this.tookDamage;
+    const flawlessBonus = flawless ? 750 : 0;
+    const total = crystalPts + timeBonus + hullBonus + clearBonus + nervePts + flawlessBonus;
+    this.score = total;
+
+    const timeRatio = this.time / spec.par;
+    const crystalRatio = World.crystalTotal ? this.crystals / World.crystalTotal : 1;
+    const rank = gradeRun(timeRatio, crystalRatio, Ship.hp, flawless);
+
+    let stars = 1;
+    if(this.crystals >= Math.ceil(World.crystalTotal * .75)) stars++;
+    if(this.time <= spec.par && Ship.hp >= 60) stars++;
+
+    const prevTime = save.bestTime[spec.id];
+    const beatTime = prevTime == null || this.time < prevTime;
+    if(beatTime) save.bestTime[spec.id] = +this.time.toFixed(1);
+    const RORDER = ['D','C','B','A','S'];
+    const prevRank = save.rank[spec.id];
+    if(!prevRank || RORDER.indexOf(rank) > RORDER.indexOf(prevRank)) save.rank[spec.id] = rank;
+    if(flawless) save.flawless[spec.id] = true;
+
+    const before = SKINS.filter(s => s.req()).map(s => s.id);
+    const prevStars = save.stars[spec.id] || 0;
+    if(stars > prevStars) save.stars[spec.id] = stars;
+    if(!save.stars[spec.id]) save.stars[spec.id] = stars;
+    save.best[spec.id] = Math.max(save.best[spec.id] || 0, total);
+    save.highScore = Math.max(save.highScore || 0, total);
+    if(spec.id >= save.unlocked && spec.id < LEVELS.length) save.unlocked = spec.id + 1;
+    persist();
+    const after = SKINS.filter(s => s.req()).map(s => s.id);
+    const newSkins = after.filter(id => !before.includes(id));
+
+    setTimeout(() => {
+      if(this.state !== 'won') return;
+      UI.hud(false); UI.touch(false);
+      $('winStars').innerHTML = [0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}">★</span>`).join('');
+      $('rankBadge').textContent = rank;
+      $('rankBadge').style.color = RANKS[rank];
+      $('rankBadge').style.borderColor = RANKS[rank];
+      $('rankBadge').style.boxShadow = '0 0 34px ' + RANKS[rank] + '55';
+      $('rankTaunt').textContent = pick(WIN_TAUNT[rank]);
+      $('winTab').innerHTML =
+        `<span>Crystals ${this.crystals}/${World.crystalTotal}</span><b>${fmt(crystalPts)}</b>` +
+        `<span>Time ${this.time.toFixed(1)}s (par ${spec.par}s)</span><b>${fmt(timeBonus)}</b>` +
+        `<span>Hull ${Math.round(Ship.hp)}%</span><b>${fmt(hullBonus)}</b>` +
+        (this.closeCalls ? `<span>Close calls ${this.closeCalls}</span><b>${fmt(nervePts)}</b>` : '') +
+        (this.bestChain > 1 ? `<span>Best chain</span><b>${this.bestChain} crystals</b>` : '') +
+        (flawless ? `<span>Flawless</span><b>${fmt(flawlessBonus)}</b>` : '') +
+        `<span>Sector clear</span><b>${fmt(clearBonus)}</b>` +
+        `<span class="tot">Total</span><b class="tot">${fmt(total)}</b>`;
+      const bits = [];
+      if(newSkins.length) bits.push('New hull: ' + newSkins.map(id => getSkin(id).name).join(', '));
+      if(beatTime && prevTime != null) bits.push(`New best time — ${(prevTime - this.time).toFixed(1)}s faster`);
+      else if(prevTime != null) bits.push(`Your best here is still ${prevTime.toFixed(1)}s`);
+      if(prevStars && stars > prevStars) bits.push('New star record');
+      if(rank !== 'S') bits.push(rank === 'A' ? 'S rank needs every crystal, no damage, and under ' + (spec.par * .9).toFixed(0) + 's'
+                                              : 'Nobody has an S here yet');
+      $('winUnlock').innerHTML = bits.join(' &nbsp;·&nbsp; ');
+      for(let i = 0; i < stars; i++) setTimeout(() => Audio2.sfx.star(), 220 + i * 190);
+      $('btnNext').style.display = this.levelIdx < LEVELS.length - 1 ? '' : 'none';
+      UI.showScreen('scrWin', true);
+      if(this.levelIdx === LEVELS.length - 1) setTimeout(() => this.victory(total), 1500);
+    }, 900);
+  },
+
+  victory(lastScore){
+    this.state = 'victory';
+    const sum = Object.values(save.best).reduce((a, b) => a + b, 0);
+    $('vicMsg').textContent = 'The singularity collapses behind you. Every sector is clear — the last ship is free.';
+    $('vicTab').innerHTML =
+      `<span>Sectors cleared</span><b>${clearedCount()}/10</b>` +
+      `<span>Stars earned</span><b>${totalStars()}/30</b>` +
+      `<span>Crystals collected</span><b>${fmt(save.totalCrystals)}</b>` +
+      `<span>Best single run</span><b>${fmt(save.highScore)}</b>` +
+      `<span class="tot">Career total</span><b class="tot">${fmt(sum)}</b>`;
+    UI.showScreen('scrVictory', true);
+  },
+
+  toMenu(){
+    this.state = 'menu';
+    this.decorative = true;
+    Audio2.silence(); Voice.hush();
+    World.build(MENU_SPEC);
+    Ship.alive = false;
+    Particles.clear();
+    Cam.follow(MENU_SPEC.w / 2, MENU_SPEC.h / 2, MENU_SPEC.w, MENU_SPEC.h, 0, true);
+    UI.hud(false); UI.touch(false);
+    UI.refreshMenu();
+    UI.showScreen('scrMenu');
+  }
+};
+
+/* ------------------------------------------------------------------ UI */
+const UI = {
+  toastT: 0,
+  showScreen(id, guard){
+    document.querySelectorAll('.screen').forEach(s => {
+      s.classList.toggle('show', s.id === id);
+      if(s.id !== id) s.classList.remove('guard');
+    });
+    if(id && guard){
+      // swallow any click that was already in flight when the screen appeared,
+      // so a stray tap cannot fire Main Menu the moment you die
+      const el = $(id);
+      if(el){
+        el.classList.add('guard');
+        clearTimeout(this._guardT);
+        this._guardT = setTimeout(() => el.classList.remove('guard'), 480);
+      }
+    }
+  },
+  hud(on){ $('hud').classList.toggle('show', !!on); },
+  touch(on){ $('touch').classList.toggle('show', !!on); },
+  toast(msg){
+    const el = $('toast');
+    el.textContent = msg; el.classList.add('show');
+    this.toastT = 2.4;
+  },
+  tickToast(dt){
+    if(this.toastT > 0){
+      this.toastT -= dt;
+      if(this.toastT <= 0) $('toast').classList.remove('show');
+    }
+  },
+  syncQualityBtn(){
+    const el = $('btnQuality');
+    if(el) el.textContent = 'Graphics: ' + (FX.quality === 'high' ? 'High' : 'Low');
+  },
+  toggleMute(){
+    Audio2.setMuted(!save.muted);
+    if(save.muted) Voice.hush();
+    $('muteBtn').textContent = save.muted ? 'MUTE' : 'AUD';
+  },
+  enterPressed(){
+    const s = Game.state;
+    if(s === 'menu') Game.startLevel(save.unlocked - 1);
+    else if(s === 'paused') Game.resume();
+    else if(s === 'dead') Game.restartLevel();
+    else if(s === 'won') $('btnNext').click();
+  },
+  refreshMenu(){
+    $('mBest').textContent  = fmt(save.highScore || 0);
+    $('mCry').textContent   = fmt(save.totalCrystals || 0);
+    $('mStars').textContent = totalStars();
+    $('mClear').textContent = clearedCount();
+    $('mRanks').textContent = Object.values(save.rank).filter(r => r === 'S').length;
+    this.syncQualityBtn();
+    $('muteBtn').textContent = save.muted ? 'MUTE' : 'AUD';
+  },
+  buildLevelGrid(){
+    const grid = $('levelGrid'); grid.innerHTML = '';
+    LEVELS.forEach((L, i) => {
+      const unlocked = L.id <= save.unlocked;
+      const st = save.stars[L.id] || 0;
+      const el = document.createElement('div');
+      el.className = 'lvl' + (unlocked ? (st ? ' done' : '') : ' locked');
+      const bt = save.bestTime[L.id], rk = save.rank[L.id];
+      el.innerHTML = `<div class="num">${String(L.id).padStart(2, '0')}</div>
+        ${unlocked && rk ? `<div class="rk" style="color:${RANKS[rk]}">${rk}</div>` : ''}
+        <div class="nm">${unlocked ? L.name : 'Locked'}</div>
+        <div class="stars">${[0,1,2].map(k => `<span class="${k < st ? 'on' : ''}">★</span>`).join('')}</div>
+        <div class="meta">${unlocked ? (bt != null ? bt.toFixed(1) + 's · par ' + L.par + 's' : 'par ' + L.par + 's') : ''}</div>`;
+      if(unlocked) el.addEventListener('click', () => { Audio2.resume(); Audio2.sfx.ui(); Game.startLevel(i); });
+      grid.appendChild(el);
+    });
+    const sCount = Object.values(save.rank).filter(r => r === 'S').length;
+    $('lvlLead').textContent = `${clearedCount()}/10 cleared · ${totalStars()}/30 stars · ${sCount}/10 S ranks`
+      + (sCount < 10 ? ' — an S needs every crystal, no damage and well under par.' : ' — nothing left to prove.');
+  },
+  buildSkinGrid(){
+    const grid = $('skinGrid'); grid.innerHTML = '';
+    SKINS.forEach(s => {
+      const ok = s.req();
+      const el = document.createElement('div');
+      el.className = 'skin' + (save.skin === s.id ? ' sel' : '') + (ok ? '' : ' lock');
+      const cv = document.createElement('canvas');
+      cv.width = 96; cv.height = 56;
+      const g = cv.getContext('2d');
+      g.translate(50, 28);
+      g.globalCompositeOperation = 'lighter';
+      const rg = g.createRadialGradient(0, 0, 1, 0, 0, 26);
+      rg.addColorStop(0, s.glow + '55'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 26, 0, TAU); g.fill();
+      g.globalCompositeOperation = 'source-over';
+      drawCraft(g, s);
+      el.appendChild(cv);
+      const nm = document.createElement('div'); nm.className = 'sn'; nm.textContent = s.name; el.appendChild(nm);
+      const rq = document.createElement('div'); rq.className = 'req';
+      rq.textContent = ok ? (save.skin === s.id ? 'Equipped' : 'Tap to equip') : s.reqTxt;
+      el.appendChild(rq);
+      if(ok) el.addEventListener('click', () => { save.skin = s.id; persist(); Audio2.sfx.ui(); UI.buildSkinGrid(); });
+      grid.appendChild(el);
+    });
+  },
+  updateHUD(){
+    const spec = LEVELS[Game.levelIdx];
+    const hp = clamp(Ship.hp, 0, 100), fu = clamp(Ship.fuel, 0, 100), en = clamp(Ship.energy, 0, 100);
+    $('hpFill').style.width = hp + '%';   $('hpTxt').textContent = Math.round(hp) + '%';
+    $('fuelFill').style.width = fu + '%'; $('fuelTxt').textContent = Math.round(fu) + '%';
+    $('fuelMeter').classList.toggle('low', fu > 0 && fu <= 25);
+    $('fuelMeter').classList.toggle('empty', fu <= 0);
+    $('enFill').style.width = en + '%';   $('enTxt').textContent = Math.round(en) + '%';
+    $('lvlNum').textContent = spec.id;
+    $('cryNum').textContent = Game.crystals;
+    $('cryNeed').textContent = spec.required ? `/${Game.requiredNow}` : `/${World.crystalTotal}`;
+    $('cryChip').classList.toggle('warn', Game.requiredNow > 0 && Game.crystals < Game.requiredNow);
+
+    // live pace against your own best time on this sector
+    const bt = save.bestTime[spec.id];
+    const pc = $('paceChip');
+    if(bt != null){
+      const delta = Game.time - bt;
+      pc.style.display = '';
+      $('paceNum').textContent = (delta >= 0 ? '+' : '') + delta.toFixed(1) + 's';
+      pc.classList.toggle('ahead', delta < 0);
+      pc.classList.toggle('behind', delta >= 0);
+    } else pc.style.display = 'none';
+
+    const ch = $('chainChip');
+    if(Game.chain > 1){
+      ch.style.display = '';
+      $('chainNum').textContent = 'x' + Math.min(4, 1 + (Game.chain - 1) * .25).toFixed(2).replace(/\.00$/, '');
+      ch.classList.toggle('ahead', true);
+    } else ch.style.display = 'none';
+
+    const nv = $('nerveChip');
+    if(Game.closeCalls > 0){ nv.style.display = ''; $('nerveNum').textContent = Game.closeCalls; }
+    else nv.style.display = 'none';
+    $('timeNum').textContent = Game.time.toFixed(1);
+    $('scoreNum').textContent = fmt(Game.score);
+    $('timeChip').classList.toggle('warn', Game.time > spec.par);
+
+    const pu = $('powerups');
+    let html = '';
+    if(Game.inZone && Ship.shieldT <= 0)
+      html += `<div class="pu strand">GRAVITY SHEAR</div>`;
+    if(Game.gravLock)
+      html += `<div class="pu grav">GRAVITY LOCK — BOOST</div>`;
+    if(World.collapseOn && Game.collapseWarned && Game.collapseGap < 1500)
+      html += `<div class="pu collapse">COLLAPSE ${Math.max(0, Math.round(Game.collapseGap))}</div>`;
+    if(Ship.stranded) html += `<div class="pu strand">NO FUEL — ${Math.max(0, Ship.strandedT).toFixed(1)}s</div>`;
+    if(Ship.shieldT > 0) html += `<div class="pu shield">SHIELD ${Ship.shieldT.toFixed(1)}s</div>`;
+    if(Ship.gravT > 0)   html += `<div class="pu grav">G-RESIST ${Ship.gravT.toFixed(1)}s</div>`;
+    if(pu.innerHTML !== html) pu.innerHTML = html;
+
+    $('dangerVig').style.opacity = Game.danger > .5 ? String((Game.danger - .5) * 1.1) : '';
+  }
+};
+
+/* ------------------------------------------------------------- wiring */
+function bind(id, fn){ const el = $(id); if(el) el.addEventListener('click', () => { Audio2.resume(); Audio2.sfx.ui(); fn(); }); }
+
+bind('btnPlay', () => {
+  if(!save.tutorialSeen){ save.tutorialSeen = true; persist(); UI.showScreen('scrTut'); }
+  else Game.startLevel(Math.min(save.unlocked, LEVELS.length) - 1);
+});
+bind('btnTutGo', () => Game.startLevel(0));
+bind('btnLevels', () => { UI.buildLevelGrid(); UI.showScreen('scrLevels'); });
+bind('btnSkins',  () => { UI.buildSkinGrid();  UI.showScreen('scrSkins'); });
+bind('btnHow',    () => UI.showScreen('scrHow'));
+let resetArmT = 0, resetTimer = null;
+bind('btnQuality', () => {
+  FX.quality = FX.quality === 'high' ? 'low' : 'high';
+  FX.bloom = FX.quality === 'high';
+  FX.auto = FX.quality === 'high';   // once you choose Low, stop second-guessing you
+  save.quality = FX.quality; persist();
+  UI.syncQualityBtn();
+});
+bind('btnReset',  () => {
+  const btn = $('btnReset');
+  if(resetArmT === 0){
+    resetArmT = 1;
+    btn.textContent = 'Tap again to erase';
+    btn.style.borderColor = 'rgba(255,77,109,.7)';
+    btn.style.color = '#ffd4dc';
+    btn.style.opacity = '1';
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => {
+      resetArmT = 0; btn.textContent = 'Reset Progress';
+      btn.style.borderColor = ''; btn.style.color = ''; btn.style.opacity = '';
+    }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer); resetArmT = 0;
+  btn.textContent = 'Reset Progress';
+  btn.style.borderColor = ''; btn.style.color = ''; btn.style.opacity = '';
+  save = JSON.parse(JSON.stringify(DEFAULT_SAVE)); persist();
+  UI.refreshMenu(); UI.buildLevelGrid(); UI.buildSkinGrid(); UI.toast('Progress reset');
+});
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { Audio2.sfx.ui(); UI.showScreen('scrMenu'); }));
+
+bind('btnResume',   () => Game.resume());
+bind('btnRestartP', () => Game.restartLevel());
+bind('btnQuitP',    () => Game.toMenu());
+bind('btnRetry',    () => Game.restartLevel());
+bind('btnLevelsO',  () => { UI.buildLevelGrid(); UI.showScreen('scrLevels'); });
+bind('btnQuitO',    () => Game.toMenu());
+bind('btnNext',     () => Game.startLevel(Math.min(Game.levelIdx + 1, LEVELS.length - 1)));
+bind('btnReplay',   () => Game.restartLevel());
+bind('btnQuitW',    () => Game.toMenu());
+bind('btnVicMenu',  () => Game.toMenu());
+bind('btnVicLevels',() => { UI.buildLevelGrid(); UI.showScreen('scrLevels'); });
+bind('pauseBtn',    () => Game.togglePause());
+bind('muteBtn',     () => UI.toggleMute());
+
+document.addEventListener('visibilitychange', () => { if(document.hidden && Game.state === 'playing') Game.pause(); });
+addEventListener('pointerdown', () => Audio2.resume(), { once: true });
+
+/* ---------------------------------------------------------------- 9. loop */
+let lastT = performance.now(), acc = 0;
+const STEP = 1 / 120, MAX_FRAME = .25;
+
+function frame(now){
+  requestAnimationFrame(frame);
+  let dt = (now - lastT) / 1000;
+  lastT = now;
+  if(dt > MAX_FRAME) dt = MAX_FRAME;
+  const t = now / 1000;
+
+  if(Game.state === 'playing'){
+    if(Game.hitStop > 0){           // hold the frame for a beat on impact
+      Game.hitStop -= dt;
+      acc = 0;
+    }else acc += dt;
+    let guard = 0;
+    while(acc >= STEP && guard < 40){
+      updateWorld(STEP);
+      if(Game.state !== 'playing') break;
+      Game.time += STEP;
+      acc -= STEP;
+      guard++;
+    }
+    if(guard >= 40) acc = 0;
+    Cam.follow(Ship.x + Ship.vx * .22, Ship.y + Ship.vy * .22, World.spec.w, World.spec.h, dt, false);
+    UI.updateHUD();
+  }else if(Game.state === 'dead' || Game.state === 'won'){
+    Particles.update(dt);
+    for(const h of World.holes) h.ang += h.spin * dt;
+    updateFeed(dt);
+    Cam.follow(Ship.x, Ship.y, World.spec.w, World.spec.h, dt, false);
+  }else if(Game.decorative){
+    // slow ambient pan behind the menus
+    Game.menuPan += dt * .09;
+    for(const h of World.holes) h.ang += h.spin * dt;
+    updateFeed(dt);
+    for(const a of World.asteroids){
+      a.x += a.vx * dt; a.y += a.vy * dt; a.ang += a.spin * dt;
+      if(a.x < -60) a.x = World.spec.w + 60; if(a.x > World.spec.w + 60) a.x = -60;
+      if(a.y < -60) a.y = World.spec.h + 60; if(a.y > World.spec.h + 60) a.y = -60;
+    }
+    Particles.update(dt);
+    const cx = World.spec.w / 2 + 300 + Math.cos(Game.menuPan) * 120;
+    const cy = World.spec.h / 2 + 40 + Math.sin(Game.menuPan * .8) * 90;
+    Cam.follow(cx, cy, World.spec.w, World.spec.h, dt, false);
+  }
+
+  // a death must never leave the player staring at nothing
+  if(Game.state === 'dead' && Game.deathAt && performance.now() - Game.deathAt > 2600){
+    const anyScreen = [...document.querySelectorAll('.screen')].some(e => e.classList.contains('show'));
+    if(!anyScreen){
+      UI.hud(false); UI.touch(false);
+      $('overTitle').textContent = 'Ship Lost';
+      $('overMsg').textContent = (Game.deathCause || 'The sector took the ship') + '.';
+      UI.showScreen('scrOver', true);
+    }
+    Game.deathAt = 0;
+  }
+
+  UI.tickToast(dt);
+
+  render(t);
+  applyBloom();
+  drawVignette();
+
+  // adaptive quality: if frames get expensive, drop the costly pass
+  if(FX.auto){
+    FX.frameAcc += dt * 1000; FX.frameN++;
+    if(FX.frameN >= 90){
+      const avg = FX.frameAcc / FX.frameN;
+      FX.frameAcc = 0; FX.frameN = 0;
+      if(avg > 23 && FX.bloom){ FX.bloom = false; FX.quality = 'low'; UI.syncQualityBtn(); }
+    }
+  }
+
+  if(Game.decorative){
+    // vignette so menu text stays readable over the scene
+    const g = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * .18, VW / 2, VH / 2, Math.max(VW, VH) * .72);
+    g.addColorStop(0, 'rgba(3,6,15,0)'); g.addColorStop(1, 'rgba(3,6,15,.55)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+  }
+}
+
+/* ------------------------------------------------------------- boot */
+resize();
+Voice.init();
+FX.quality = save.quality || 'high';
+FX.bloom = FX.quality === 'high';
+FX.auto = FX.quality === 'high';
+buildRockSprites();
+buildStarSprites();
+Game.toMenu();
+UI.refreshMenu();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
