@@ -1,0 +1,13 @@
+{
+  "name": "black-hole-escape",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Black Hole Escape - a single-file HTML5 arcade game. Coditas Arcade.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
